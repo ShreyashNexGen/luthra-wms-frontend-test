@@ -1,0 +1,156 @@
+<div class="page-wrapper">
+
+  <!-- Breadcrumb Bar -->
+  <div class="breadcrumb-bar">
+    <nav class="breadcrumb-nav" aria-label="breadcrumb">
+      <span class="breadcrumb-icon" (click)="goBack()">
+        <mat-icon>home</mat-icon>
+      </span>
+      <span class="breadcrumb-item" (click)="goBack()">Barcodes</span>
+      <mat-icon class="breadcrumb-chevron">chevron_right</mat-icon>
+      <span class="breadcrumb-item active">Breakdown</span>
+      <mat-icon class="breadcrumb-chevron">chevron_right</mat-icon>
+      <span class="barcode-tag">{{ barcode?.barcodeName || ('Barcode #' + barcodeId) }}</span>
+    </nav>
+
+    <div class="action-buttons">
+      <button mat-raised-button class="btn-edit" (click)="goToEdit()">
+        <mat-icon>edit</mat-icon> Edit Barcode
+      </button>
+      <button mat-raised-button class="btn-download" (click)="downloadCSV()">
+        <mat-icon>download</mat-icon> Download
+      </button>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- OVERVIEW CARD -->
+    <div class="overview-card">
+      <div class="card-top-row">
+        <div class="card-title-block">
+          <h2>Barcode Overview</h2>
+          <p>Summary of barcode master details</p>
+        </div>
+        <mat-chip-set>
+          <mat-chip class="chip-primary">{{ barcode?.barcodeName || '—' }}</mat-chip>
+        </mat-chip-set>
+      </div>
+
+      <div class="overview-grid">
+        <div class="field-view-item">
+          <span class="fv-label"><mat-icon class="fv-icon">qr_code_2</mat-icon>Barcode</span>
+          <span class="fv-value">{{ barcode?.barcodeName || '—' }}</span>
+        </div>
+        <div class="field-view-item">
+          <span class="fv-label"><mat-icon class="fv-icon">location_on</mat-icon>Storage Location</span>
+          <code class="fv-code">{{ barcode?.storageLocation || '—' }}</code>
+        </div>
+        <div class="field-view-item">
+          <span class="fv-label"><mat-icon class="fv-icon">qr_code</mat-icon>Barcode Status</span>
+          <span class="fv-chip fv-chip-blue">{{ barcode?.barcodeStatus || '—' }}</span>
+        </div>
+        <div class="field-view-item">
+          <span class="fv-label"><mat-icon class="fv-icon">inventory</mat-icon>Stock Status</span>
+          <span class="fv-chip fv-chip-green">{{ barcode?.stockStatus || '—' }}</span>
+        </div>
+        <div class="field-view-item">
+          <span class="fv-label"><mat-icon class="fv-icon">person</mat-icon>Created By</span>
+          <span class="fv-value">  {{ barcode?.createdBy ? ('User Id ' + barcode?.createdBy) : '—' }}</span>
+        </div>
+        <div class="field-view-item">
+          <span class="fv-label"><mat-icon class="fv-icon">calendar_today</mat-icon>Created On</span>
+          <span class="fv-value">{{ barcode?.createdOn | date:'dd MMM yyyy, hh:mm a' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="table-card">
+      <div class="table-header">
+        <div>
+          <h3>Breakdown Items</h3>
+          <p>All materials linked to this barcode &nbsp;·&nbsp; <strong>{{ totalRecords }}</strong> records</p>
+        </div>
+        
+      </div>
+
+      <!-- Custom Table -->
+      <div class="custom-table-wrap">
+
+        <!-- Header -->
+        <div class="ct-header">
+          
+          <div class="ct-cell ct-mat">Mat ID</div>
+          <div class="ct-cell ct-desc">Short Description</div>
+          <div class="ct-cell ct-type">Type</div>
+          <div class="ct-cell ct-qty">Quantity</div>
+          <div class="ct-cell ct-disp">Dispatched</div>
+          <div class="ct-cell ct-rem">Remaining</div>
+          <!-- <div class="ct-cell ct-act">Action</div> -->
+        </div>
+
+        <!-- Data Rows -->
+        <div class="ct-row" *ngFor="let row of dataSource.data">
+
+          <!-- Mat ID + Info button -->
+          <div class="ct-cell ct-mat">
+            <div class="mat-id-wrap">
+              <span>{{ row.matId }}</span>
+              <button class="btn-info-inline"
+                      type="button"
+                      (click)="openMatInfoDialog(row)"
+                      matTooltip="View material details">
+                <mat-icon>info_outline</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="ct-cell ct-desc">
+            <span class="desc-text">{{ row.matShortDesc || '—' }}</span>
+          </div>
+
+          <div class="ct-cell ct-type">
+            <span class="type-chip" [class]="'type-' + (row.matType || '').toLowerCase()" *ngIf="row.matType; else dashTpl">
+              {{ row.matType }}
+            </span>
+            <ng-template #dashTpl><span class="type-chip type---">—</span></ng-template>
+          </div>
+
+          <div class="ct-cell ct-qty">
+            <span class="qty-badge">{{ row.quantity }}</span>
+          </div>
+
+          <div class="ct-cell ct-disp">
+            <span class="qty-badge dispatched">{{ row.quantityDispatched }}</span>
+          </div>
+
+          <div class="ct-cell ct-rem">
+            <span class="qty-badge remaining">{{ row.remainingQuantity }}</span>
+          </div>
+<!-- 
+          <div class="ct-cell ct-act">
+            <button class="btn-view-row" (click)="openMatDetail(row)" matTooltip="View Material">
+              <mat-icon>open_in_new</mat-icon>
+            </button>
+          </div> -->
+        </div>
+
+        <!-- Empty State -->
+        <div class="ct-empty" *ngIf="dataSource.data.length === 0 && !isLoading">
+          <mat-icon>inbox</mat-icon>
+          <p>No materials found for this barcode</p>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div class="ct-loading" *ngIf="isLoading">
+          <mat-spinner diameter="32"></mat-spinner>
+        </div>
+
+      </div>
+
+     
+
+    </div>
+  </div>
+</div>

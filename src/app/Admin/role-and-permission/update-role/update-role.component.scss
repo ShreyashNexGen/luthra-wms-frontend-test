@@ -1,0 +1,300 @@
+.role-container {
+  width: 100%;
+  margin: 20px auto;
+  padding: 20px;
+  max-height: 90vh;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  background-color: #ffffff;
+
+  @media (max-width: 768px) {
+    padding: 15px;
+  }
+}
+
+// h2 {
+//   background-color: #e5f2ff;
+//   padding: 10px;
+//   text-align: center;
+//   border-radius: 4px;
+//   font-size: 1.8rem;
+//   color: #333;
+// }
+
+h2 {
+  margin: 0;
+}
+
+.role-name {
+  width: 50vw;
+}
+
+.type {
+  width: 25vw;
+}
+
+.type-roleName {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  margin-top: 1rem;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 1rem;
+  }
+}
+
+.mat-form-field {
+  width: 100%;
+
+  &.type {
+    max-width: 300px;
+  }
+
+  &.role-name {
+    max-width: 400px;
+  }
+}
+
+table {
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  border-collapse: collapse;
+  box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.table {
+  text-align: left;
+
+  td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    cursor: pointer;
+  }
+
+  td:hover {
+    background-color: #e0f7fa;
+    color: #000000;
+  }
+}
+
+.permission {
+  width: 100%;
+  margin-top: 20px;
+  position: relative;
+  padding: 20px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+
+  @media (max-width: 768px) {
+    padding: 15px;
+  }
+
+  .permissionHeading {
+    text-align: center;
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+    color: #333;
+  }
+
+  .selection-list {
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background-color: #fff;
+  }
+
+  button {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 300px;
+
+    @media (max-width: 768px) {
+      position: static;
+      transform: none;
+      margin-top: 20px;
+    }
+  }
+}
+
+.roleContainer {
+  padding: 2rem 1rem;
+  margin-top: 1rem;
+
+  @media (max-width: 768px) {
+    padding: 1.5rem;
+  }
+}
+
+.role-title {
+  font-size: 2rem;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.activity-group table {
+  width: 100%;
+  max-width: 100%;
+}
+
+.activity-row {
+  padding: 8px;
+  text-align: center;
+
+  &:hover {
+    background-color: #dff4ff;
+    color: #007acc;
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+
+  button {
+    max-width: 200px;
+    width: 100%;
+  }
+}
+
+.types-show {
+  display: flex;
+  width: 100%;
+  position: sticky;
+
+  div {
+    flex: 1;
+    border-left: 1px solid #83c3f7;
+    border-top: 1px solid #83c3f7;
+    border-bottom: 1px solid #83c3f7;
+    text-align: center;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+}
+
+.conditional-background-color {
+  background-color: #3d3de5;
+  color: white;
+}
+
+.make-it-golden {
+  background-color: #007bff;
+  color: white;
+}
+
+.crud-filter-options:hover {
+  cursor: pointer;
+  background-color: aqua;
+}
+
+.ghost-loader {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.loader-item {
+  width: 100%;
+  height: 20px;
+  background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 4px;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.type .mat-form-field-outline,
+.role-name .mat-form-field-outline {
+  border-color: rgba(0, 0, 0, 0.12);
+}
+
+.type .mat-form-field-outline-thick,
+.role-name .mat-form-field-outline-thick {
+  border-color: rgba(0, 0, 0, 0.12);
+}
+
+.sticky-container {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background-color: #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.selection-list-matty {
+  max-height: 40vh;
+  overflow-y: scroll;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #888;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #555;
+}
+
+::-webkit-scrollbar-track {
+  background-color: #f1f1f1;
+  border-radius: 10px;
+}
+
+.onHoverClass:hover {
+  cursor: pointer;
+  background-color: #83c3f7;
+  color: #000000;
+}
+
+::ng-deep .mat-mdc-text-field-wrapper {
+  height: 40px !important;
+}
+
+::ng-deep .mat-mdc-form-field-flex {
+  margin-top: -7px !important;
+}
+
+::ng-deep .mat-datepicker-content .mat-calendar {
+  width: 210px !important;
+  height: 268px !important;
+}
+::ng-deep .mat-mdc-form-field .mat-mdc-floating-label.mdc-floating-label {
+  padding-bottom: 1.3125rem !important;
+}
+
+.sub_breadcrumb {
+  font-weight: bold;
+  margin: 0;
+}
+
+.form-container-1 {
+  display: flex;
+  gap: 10px;
+  height: 3rem;
+  padding-right: 0.5rem;
+}
+
+.selected-indicator {
+  background-color: #daa520;
+}

@@ -1,0 +1,118 @@
+<div class="barcode-add-page">
+
+  <!-- TOP -->
+  <div class="top-bar">
+    <div class="breadcrumb-bar">
+      <div class="breadcrumb-pill" (click)="goBack()">
+        <mat-icon>home</mat-icon>
+        <span>Home</span>
+      </div>
+ <span class="breadcrumb-sep">›</span>
+
+      <div class="breadcrumb-pill " (click)="goBack()">
+        <span>Barcodes</span>
+      </div>
+      <span class="breadcrumb-sep">›</span>
+
+      <div class="breadcrumb-pill active">
+        <span>Add Barcode</span>
+      </div>
+    </div>
+
+    <!-- <div class="page-title">
+      <mat-icon>qr_code_2</mat-icon>
+      <span>Create Barcode</span>
+    </div> -->
+  </div>
+
+  <!-- CARD -->
+  <div class="main-card">
+
+    <div class="card-header">
+      <div class="header-left">
+        <mat-icon >qr_code_2</mat-icon>
+        <h2>Create Barcode</h2>
+      </div>
+
+      <button class="btn-add" (click)="addBreakdownRow()">
+        <mat-icon>add</mat-icon>
+        Add Material
+      </button>
+    </div>
+
+    <form [formGroup]="form" class="compact-form">
+
+      <div formArrayName="breakdown" class="rows">
+
+        <div class="row-card"
+             *ngFor="let item of breakdownArray.controls; let i = index"
+             [formGroupName]="i">
+
+          <div class="row-header">
+            <span>Material {{ i + 1 }}</span>
+
+            <button *ngIf="breakdownArray.length > 1"
+                    mat-icon-button
+                    class="delete-btn"
+                    (click)="removeBreakdownRow(i)">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+
+          <div class="row-fields">
+
+            <!-- MATERIAL -->
+            <mat-form-field appearance="outline" class="small-field">
+              <mat-label>Search Material (min 4 chars)</mat-label>
+
+              <input matInput
+                     formControlName="materialSearch"
+                     [matAutocomplete]="auto" />
+
+              <mat-autocomplete #auto="matAutocomplete">
+
+                <mat-option *ngFor="let option of materialOptionsMap[i]"
+                            [value]="option.matId"
+                            (onSelectionChange)="selectMaterial(option, i)">
+                  {{ option.matId }} - {{ option.shortDesc }}
+                </mat-option>
+
+                <mat-option *ngIf="isSearchingMap[i]" disabled>
+                  Searching...
+                </mat-option>
+
+                <mat-option *ngIf="!isSearchingMap[i] && materialOptionsMap[i]?.length === 0" disabled>
+                  No results
+                </mat-option>
+
+              </mat-autocomplete>
+
+            </mat-form-field>
+
+            <!-- QTY -->
+            <mat-form-field appearance="outline" class="small-field qty">
+              <mat-label>Enter Quantity</mat-label>
+              <input matInput type="number" formControlName="quantity" />
+            </mat-form-field>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </form>
+
+  </div>
+
+  <!-- ACTION -->
+  <div class="action-bar">
+    <button class="btn-secondary" (click)="goBack()">Back</button>
+    <button class="btn-primary"
+            (click)="onSave()"
+            [disabled]="!canSave || loading">
+      Create
+    </button>
+  </div>
+
+</div>

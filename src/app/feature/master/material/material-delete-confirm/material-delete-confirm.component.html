@@ -1,0 +1,37 @@
+<div class="delete-dialog">
+
+  <div class="dialog-header">
+    <mat-icon class="warn-icon">warning_amber</mat-icon>
+    <h2 class="dialog-title">Confirm Delete</h2>
+  </div>
+
+  <mat-dialog-content class="dialog-content">
+    <p class="confirm-text">Are you sure you want to delete the following material?</p>
+
+    <div class="delete-info">
+      <div class="info-row">
+        <span class="info-label">Mat ID</span>
+        <span class="info-value">{{ data.matId }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Description</span>
+        <span class="info-value">{{ data.shortDesc }}</span>
+      </div>
+    </div>
+
+    <p class="warn-text">
+      <mat-icon class="warn-text-icon">error_outline</mat-icon>
+      This action cannot be undone.
+    </p>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dialog-actions">
+    <button mat-stroked-button mat-dialog-close class="btn-cancel">
+      Cancel
+    </button>
+    <button mat-raised-button [mat-dialog-close]="true" class="btn-delete">
+      <mat-icon>delete</mat-icon> Delete
+    </button>
+  </mat-dialog-actions>
+
+</div>

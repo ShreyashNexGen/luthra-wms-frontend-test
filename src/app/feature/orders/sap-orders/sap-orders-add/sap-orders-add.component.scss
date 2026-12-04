@@ -1,0 +1,23 @@
+.container-box {
+  margin: 1rem;
+}
+
+* {
+  font-size: 10px;
+}
+
+form {
+  padding: 1rem;
+}
+
+.popup-search-field {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.mat-mdc-form-field {
+  font-size: 10px;
+  width: 100%;
+  position: relative;
+}

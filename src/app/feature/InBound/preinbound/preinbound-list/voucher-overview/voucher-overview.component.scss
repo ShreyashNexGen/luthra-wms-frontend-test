@@ -1,0 +1,666 @@
+/* voucher-overview.component.scss */
+
+/* ========================= PAGE ========================= */
+.page-wrapper {
+  padding: 8px 14px;
+  background: #f4f6f9;
+  min-height: 100%;
+}
+
+.content-area {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ========================= BREADCRUMB BAR ========================= */
+.breadcrumb-bar {
+  background: #eef3f8;
+  border: 1px solid #d7e2ee;
+  padding: 7px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 48px;
+}
+
+.breadcrumb-nav {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.breadcrumb-pill {
+  background: #1976d2;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  i { font-size: 13px; }
+
+  &:hover { background: #1565c0; }
+
+  &.active {
+    background: #1565c0;
+    cursor: default;
+  }
+}
+
+.breadcrumb-sep {
+  font-size: 14px;
+  color: #64748b;
+  font-weight: 700;
+}
+
+.voucher-tag {
+  background: #eef4ff;
+  border: 1px solid #c7d7f3;
+  color: #244a7d;
+  padding: 3px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: monospace;
+}
+
+/* ========================= TOP BUTTONS ========================= */
+.action-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-top {
+  height: 30px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.15s;
+
+  &:hover:not(:disabled) { opacity: 0.88; }
+  &:disabled { opacity: 0.45; cursor: default; }
+
+  i { font-size: 13px; }
+}
+
+.btn-print-all    { background: #7c3aed; color: #fff; }
+.btn-download-all { background: #0d9488; color: #fff; }
+.btn-export       { background: #43a047; color: #fff; }
+
+/* ========================= OVERVIEW CARD ========================= */
+.overview-card {
+  background: #fff;
+  border: 1px solid #d7e2ee;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.card-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.card-title-block {
+  h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 800;
+    color: #1a2b4a;
+  }
+  p {
+    margin: 2px 0 0;
+    color: #94a3b8;
+    font-size: 10px;
+  }
+}
+
+.overview-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ========================= OVERVIEW GRID ========================= */
+.overview-grid {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.field-view-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 110px;
+  flex: 1 1 0;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  padding: 8px 10px;
+  box-sizing: border-box;
+
+  &.text-center { text-align: center; }
+}
+
+.fv-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  white-space: nowrap;
+
+  &.justify-center { justify-content: center; }
+}
+
+.fv-icon {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.fv-value {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fv-code {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e3a5f;
+  font-family: 'Courier New', monospace;
+  background: #fff;
+  border: 1px solid #dbeafe;
+  border-radius: 4px;
+  padding: 2px 6px;
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.highlight-val {
+  font-size: 17px;
+  font-weight: 800;
+  color: #1976d2;
+}
+
+.flow-step-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.step-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 10px;
+  font-weight: 700;
+  width: fit-content;
+}
+
+/* ========================= SKELETON ========================= */
+.skeleton-card { min-height: 140px; }
+
+.skeleton-line {
+  height: 12px;
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  border-radius: 4px;
+  animation: shimmer 1.4s infinite;
+
+  &.w40 { width: 40%; }
+  &.w60 { width: 60%; }
+  &.w80 { width: 80%; }
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ========================= TABLE CARD ========================= */
+.table-card {
+  background: #fff;
+  border: 1px solid #d7e2ee;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+.th-bar {
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fbff;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.th-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #1a2b4a;
+}
+
+.th-meta {
+  font-size: 10px;
+  color: #94a3b8;
+  margin-top: 1px;
+}
+
+.th-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ========================= INLINE SEARCH ========================= */
+.inline-search {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 5px;
+  padding: 0 8px;
+  height: 28px;
+
+  i { font-size: 12px; color: #94a3b8; }
+
+  input {
+    border: none;
+    outline: none;
+    font-size: 11px;
+    width: 180px;
+    color: #374151;
+    background: transparent;
+
+    &::placeholder { color: #9ca3af; }
+  }
+
+  &:focus-within {
+    border-color: #1976d2;
+    box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.1);
+  }
+}
+
+.clear-search {
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  color: #94a3b8;
+  padding: 0;
+
+  &:hover { color: #ef4444; }
+  i { font-size: 12px; }
+}
+
+/* =========================================================================
+   TABLE — single source of truth. Percentage-based columns so the table
+   fills the available width instead of forcing a horizontal scrollbar at
+   normal desktop widths (e.g. when the sidebar opens). overflow-x stays as
+   a safety net for genuinely narrow / mobile viewports. desc-col is kept
+   deliberately narrow (tooltip shows full text on hover); voucher-col and
+   barcode-col are sized generously so those values display in full.
+   ========================================================================= */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 6px;
+}
+
+.tbl {
+  width: 100%;
+  min-width: 1400px;
+  border-collapse: collapse;
+  font-size: 12px;
+
+  th {
+    padding: 10px 12px !important;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    color: #1e293b;
+    background: #eef2f6;
+    border-bottom: 2px solid #cbd5e1;
+    border-right: 1px solid #e2e8f0;
+    white-space: nowrap;
+
+    &:last-child { border-right: none; }
+  }
+
+  td {
+    padding: 10px 12px !important;
+    border-bottom: 1px solid #f1f5f9;
+    border-right: 1px solid #f1f5f9;
+    vertical-align: middle;
+    color: #1e293b;
+    box-sizing: border-box;
+
+    &:last-child { border-right: none; }
+  }
+
+  tr:hover td { background: #f8fafc; }
+  tr.row-selected td { background: #eff6ff; }
+
+  .chk-col     { width: 40px; text-align: center; }
+  .num-col     { width: 45px; text-align: center; }
+  .item-col    { min-width: 75px; text-align: center; }
+  .mat-col     { min-width: 130px; }
+  .desc-col    { min-width: 250px; }
+  .cat-col     { min-width: 90px; text-align: center; }
+  .voucher-col { min-width: 130px; text-align: center; }
+  .batch-col   { min-width: 100px; text-align: center; }
+  .qc-col      { min-width: 110px; text-align: center; }
+  .qty-col     { min-width: 85px; text-align: right; }
+  .uom-col     { min-width: 60px; text-align: center; }
+  .time-col    { min-width: 85px; text-align: center; }
+  .barcode-col { min-width: 250px; }
+  .action-col  { min-width: 60px; text-align: center; }
+  th:not([class]), td:not([class]) { width: auto; }
+}
+
+/* ========================= TABLE CELL STYLES ========================= */
+.id-cell {
+  font-weight: 700;
+  color: #1a73e8;
+  font-size: 12px;
+}
+
+.mat-id-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn-info-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 50%;
+  color: #3b82f6;
+  transition: background 0.12s;
+  padding: 0;
+  flex-shrink: 0;
+
+  &:hover { background: #eff6ff; color: #1d4ed8; }
+  i { font-size: 12px; }
+}
+
+.desc-text {
+  font-size: 12px;
+  color: #1e293b;
+  font-weight: 500;
+  line-height: 1.4;
+  display: block;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.voucher-text {
+  display: inline-block;
+  color: #0f172a;
+  font-weight: 700;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.type-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px !important;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  height: 16px !important;
+  line-height: 16px;
+
+  &.type-liquid { background: #ecfeff; color: #155e75; }
+  &.type-solid  { background: #fef3c7; color: #92400e; }
+  &.type-powder { background: #f3e8ff; color: #6b21a8; }
+  &.type-gas    { background: #fce7f3; color: #9d174d; }
+  &.type---     { background: #f3f4f6; color: #6b7280; }
+}
+
+.batch-chip {
+  display: inline-block;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #065f46;
+  padding: 2px 8px !important;
+  border-radius: 16px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: monospace;
+  height: auto !important;
+  line-height: 1.4;
+}
+
+.qty-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  padding: 2px 8px !important;
+  border-radius: 999px;
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+  font-weight: 700;
+  font-size: 11px;
+  height: auto !important;
+  line-height: 1.4;
+}
+
+.loc-code {
+  font-size: 10px;
+  font-weight: 700;
+  color: #1e3a5f;
+  font-family: 'Courier New', monospace;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 3px;
+  padding: 0 4px;
+}
+
+/* ========================= BARCODE CELL ========================= */
+.barcode-text {
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #1e3a5f;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 3px 8px;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* ========================= BADGES ========================= */
+.bdg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+  white-space: nowrap;
+
+  &.bdg-inprog { background: #fef3c7; color: #92400e; }
+  &.bdg-done   { background: #d1fae5; color: #065f46; }
+  &.bdg-hold   { background: #fce7f3; color: #9d174d; }
+  &.bdg-po     { background: #ede9fe; color: #4c1d95; }
+  &.bdg-sto    { background: #dbeafe; color: #1e3a8a; }
+  &.bdg-qc-pending { background: #f1f5f9; color: #475569; }
+  &.bdg-qc-pass    { background: #d1fae5; color: #065f46; }
+  &.bdg-qc-fail    { background: #fee2e2; color: #991b1b; }
+  &.bdg-qc-hold    { background: #fce7f3; color: #9d174d; }
+  &.bdg-qc-partial { background: #fef3c7; color: #92400e; }
+}
+
+.bdot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  display: inline-block;
+  flex-shrink: 0;
+}
+/* Category chip (Voucher Overview, Quality Check, Edit) */
+.cat-col .bdg {
+  background: #dbeafe;
+  color: #1e3a8a;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* ========================= ACTION BUTTONS ========================= */
+.actbtn {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 4px;
+  border: 1px solid #dbe2ea;
+  background: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+
+  &:hover { opacity: 0.88; }
+  i { font-size: 13px !important; }
+}
+
+.actbtn-print {
+  color: #7c3aed;
+  &:hover {
+    background: #f5f3ff;
+    border-color: #7c3aed;
+  }
+}
+
+/* ========================= SELECTION BAR ========================= */
+.selection-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #eff6ff;
+  border-top: 1px solid #bfdbfe;
+  border-bottom: 1px solid #bfdbfe;
+  flex-wrap: wrap;
+}
+
+.sel-count {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1e40af;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  i { font-size: 13px; }
+}
+
+.sel-btn {
+  height: 26px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.15s;
+
+  &:hover { opacity: 0.88; }
+  i { font-size: 12px; }
+}
+
+.sel-print  { background: #7c3aed; color: #fff; }
+.sel-dl     { background: #0d9488; color: #fff; }
+.sel-clear  { background: #fff; color: #64748b; border: 1px solid #d1d5db; }
+
+/* ========================= NO DATA ========================= */
+.no-data-cell {
+  text-align: center;
+  padding: 30px !important;
+  color: #94a3b8;
+  font-size: 13px;
+
+  mat-progress-spinner { margin: 0 auto; }
+}
+
+/* ========================= RESPONSIVE ========================= */
+@media (max-width: 900px) {
+  .inline-search input { width: 120px; }
+  .field-view-item { max-width: 100%; flex: 1 1 calc(50% - 4px); }
+}
+
+@media (max-width: 768px) {
+  .page-wrapper { padding: 8px 10px; }
+  .action-buttons { flex-direction: column; width: 100%; }
+  .btn-top { width: 100%; justify-content: center; }
+  .th-bar-right { flex-direction: column; align-items: flex-start; gap: 6px; }
+}

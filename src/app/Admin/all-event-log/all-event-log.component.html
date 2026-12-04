@@ -1,0 +1,303 @@
+<h2>Admin > Event Log</h2>
+
+<mat-card class="container-box">
+  <div class="filter-bar">
+    <div class="sub_breadcrumb">Search Filters</div>
+
+    <form [formGroup]="checkForm">
+<div class="form-container-1 basic-row">
+
+  <!-- Username -->
+  <div class="field-item username-block">
+    <mat-form-field appearance="outline">
+      <mat-label>Username</mat-label>
+      <input
+        matInput
+        type="text"
+        formControlName="username"
+        placeholder="Search Username"
+        autocomplete="off"
+      />
+    </mat-form-field>
+  </div>
+
+  <!-- Action -->
+  <div class="field-item action-block">
+    <mat-form-field appearance="outline" class="custom-select-field">
+      <mat-label>Action</mat-label>
+      <mat-select formControlName="action">
+        @for (item of actionOptions; track item.value) {
+          <mat-option [value]="item.value">{{ item.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <!-- API -->
+  <div class="field-item api-block">
+    <mat-form-field appearance="outline">
+      <mat-label>API</mat-label>
+      <input
+        matInput
+        type="text"
+        formControlName="api"
+        placeholder="Search API"
+      />
+    </mat-form-field>
+  </div>
+
+  <!-- Description -->
+  <div class="field-item desc-block">
+    <mat-form-field appearance="outline">
+      <mat-label>Description</mat-label>
+      <input
+        matInput
+        type="text"
+        formControlName="description"
+        placeholder="Search Description"
+      />
+    </mat-form-field>
+  </div>
+   <!-- Payload -->
+    <div class="field-item payload-block">
+      <mat-form-field appearance="outline">
+        <mat-label>Payload</mat-label>
+        <input
+          matInput
+          type="text"
+          formControlName="payload"
+          placeholder="Search Payload"
+        />
+      </mat-form-field>
+    </div>
+ 
+</div>
+
+<!-- Extended Search Toggle -->
+<div class="extended-search-toggle">
+  <button
+    mat-stroked-button
+    type="button"
+    class="extended-btn"
+    (click)="toggleExtendedSearch()"
+  >
+    <mat-icon>{{ showExtendedSearch ? 'remove' : 'add' }}</mat-icon>
+    {{ showExtendedSearch ? 'Hide Extended Search' : 'Extended Search' }}
+  </button>
+</div>
+
+<!-- Advanced Row -->
+@if (showExtendedSearch) {
+  <div class="form-container-1 advanced-row">
+ <!-- Start -->
+  <div class="field-item dt-block">
+    <mat-form-field appearance="outline">
+      <mat-label>Start</mat-label>
+      <input
+        matInput
+        #startDateTime
+        type="datetime-local"
+        formControlName="fromDateTime"
+        (click)="openPicker(startDateTime)"
+        (focus)="openPicker(startDateTime)"
+      />
+    </mat-form-field>
+  </div>
+    <!-- End -->
+    <div class="field-item dt-block">
+      <mat-form-field appearance="outline">
+        <mat-label>End</mat-label>
+        <input
+          matInput
+          #endDateTime
+          type="datetime-local"
+          formControlName="toDateTime"
+          (click)="openPicker(endDateTime)"
+          (focus)="openPicker(endDateTime)"
+        />
+      </mat-form-field>
+    </div>
+
+  
+
+    <!-- Query -->
+    <div class="field-item query-block">
+      <mat-form-field appearance="outline">
+        <mat-label>Query</mat-label>
+        <input
+          matInput
+          type="text"
+          formControlName="query"
+          placeholder="Search Query"
+        />
+      </mat-form-field>
+    </div>
+
+    <!-- Params -->
+    <div class="field-item params-block">
+      <mat-form-field appearance="outline">
+        <mat-label>Params</mat-label>
+        <input
+          matInput
+          type="text"
+          formControlName="params"
+          placeholder="Search Params"
+        />
+      </mat-form-field>
+    </div>
+  </div>
+}
+      <!-- Buttons -->
+      <div class="btn-row-center">
+        <button
+          mat-flat-button
+          color="primary"
+          type="button"
+          class="action-btn search-btn"
+          (click)="getlogData()"
+        >
+          <mat-icon>search</mat-icon>
+          Search
+        </button>
+
+        <button
+          mat-stroked-button
+          type="button"
+          class="action-btn reset-btn"
+          (click)="clearFilters()"
+        >
+          <mat-icon>refresh</mat-icon>
+          Reset
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Show entries -->
+  <div class="entries-row">
+    <span>Show</span>
+    <select (change)="page()" [(ngModel)]="selectedValue">
+      <option value="10">10</option>
+      <option value="25">25</option>
+      <option value="50">50</option>
+      <option value="100">100</option>
+    </select>
+    <span>entries</span>
+  </div>
+
+  <!-- Table -->
+  <div class="table-responsive">
+    <table mat-table class="mat-elevation-z8" [dataSource]="myForm">
+
+      <!-- No -->
+      <ng-container matColumnDef="No">
+        <th mat-header-cell *matHeaderCellDef>No.</th>
+        <td mat-cell *matCellDef="let element; let i = index">
+          {{ i + +(message | slice : 8 : message.indexOf(" to")) }}
+        </td>
+      </ng-container>
+
+      <!-- ID -->
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>ID</th>
+        <td mat-cell *matCellDef="let element">{{ element.id }}</td>
+      </ng-container>
+
+      <!-- User -->
+      <ng-container matColumnDef="user">
+        <th mat-header-cell *matHeaderCellDef>User</th>
+        <td mat-cell *matCellDef="let element">
+          {{ element.userId }} | {{ element.username || '-' }}
+        </td>
+      </ng-container>
+
+      <!-- Action -->
+      <ng-container matColumnDef="action">
+        <th mat-header-cell *matHeaderCellDef>Action</th>
+        <td mat-cell *matCellDef="let element">
+          <span [class]="'badge badge-' + element.action?.toLowerCase()">
+            {{ element.action }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Description -->
+<ng-container matColumnDef="description">
+  <th mat-header-cell *matHeaderCellDef>Description</th>
+  <td mat-cell *matCellDef="let element"
+      class="expandable-cell"
+      [class.expanded]="isExpanded(element.id, 'description')"
+      (click)="toggleCell(element.id, 'description')"
+      style="text-align:left; cursor:pointer;">
+    {{ element.description }}
+  </td>
+</ng-container>
+
+<!-- Payload -->
+<ng-container matColumnDef="payload">
+  <th mat-header-cell *matHeaderCellDef>Payload</th>
+  <td mat-cell *matCellDef="let element"
+      class="expandable-cell"
+      [class.expanded]="isExpanded(element.id, 'payload')"
+      (click)="toggleCell(element.id, 'payload')"
+      style="cursor:pointer;">
+    {{ element.payload ? (element.payload | json) : '-' }}
+  </td>
+</ng-container>
+
+<!-- Query -->
+<ng-container matColumnDef="query">
+  <th mat-header-cell *matHeaderCellDef>Query</th>
+  <td mat-cell *matCellDef="let element"
+      class="expandable-cell"
+      [class.expanded]="isExpanded(element.id, 'query')"
+      (click)="toggleCell(element.id, 'query')"
+      style="cursor:pointer;">
+    {{ element.query ? (element.query | json) : '-' }}
+  </td>
+</ng-container>
+
+<!-- Params -->
+<ng-container matColumnDef="params">
+  <th mat-header-cell *matHeaderCellDef>Params</th>
+  <td mat-cell *matCellDef="let element"
+      class="expandable-cell"
+      [class.expanded]="isExpanded(element.id, 'params')"
+      (click)="toggleCell(element.id, 'params')"
+      style="cursor:pointer;">
+    {{ element.params ? (element.params | json) : '-' }}
+  </td>
+</ng-container>
+
+<!-- API -->
+<ng-container matColumnDef="api">
+  <th mat-header-cell *matHeaderCellDef>API</th>
+  <td mat-cell *matCellDef="let element"
+      class="expandable-cell"
+      [class.expanded]="isExpanded(element.id, 'api')"
+      (click)="toggleCell(element.id, 'api')"
+      style="text-align:left; cursor:pointer;">
+    {{ element.api }}
+  </td>
+</ng-container>
+
+      <!-- Timestamp -->
+      <ng-container matColumnDef="timeStamp">
+        <th mat-header-cell *matHeaderCellDef>Timestamp</th>
+        <td mat-cell *matCellDef="let element">
+          {{ element.timeStamp | date: 'short' }}
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+
+    <app-pagination
+      [message]="message"
+      [currentPage]="currentPage"
+      [lastPage]="lastPage"
+      (pageChanged)="onPageChange($event)"
+    ></app-pagination>
+  </div>
+</mat-card>

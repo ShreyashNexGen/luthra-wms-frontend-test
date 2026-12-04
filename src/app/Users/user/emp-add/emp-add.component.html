@@ -1,0 +1,114 @@
+<div class="container-box">
+  <h2 style="text-align: center">New Employee Details</h2>
+  <form [formGroup]="adduserForm">
+    <div class="popup-search-field">
+      <mat-form-field appearance="outline">
+        <mat-label>User Name</mat-label>
+        <input
+          matInput
+          required
+          type="text"
+          placeholder="Enter Username"
+          formControlName="username"
+          />
+        @if (adduserForm.get('username')?.hasError('required')) {
+          <mat-error>
+            Username is required
+          </mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Employee Name</mat-label>
+        <input
+          matInput
+          required
+          type="text"
+          placeholder="Enter Employee Name"
+          formControlName="name"
+          />
+        @if (adduserForm.get('name')?.hasError('required')) {
+          <mat-error>
+            Employee Name is required
+          </mat-error>
+        }
+      </mat-form-field>
+    </div>
+    <div class="popup-search-field">
+      <mat-form-field appearance="outline">
+        <mat-label>Phone Number</mat-label>
+        <input
+          matInput
+          required
+          type="text"
+          maxlength="10"
+          placeholder="Enter Phone No."
+          formControlName="mobile"
+          />
+        @if (adduserForm.get('mobile')?.hasError('required')) {
+          <mat-error>
+            Phone No is required
+          </mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input
+          matInput
+          required
+          type="email"
+          placeholder="Enter the Email"
+          formControlName="email"
+          />
+        @if (adduserForm.get('email')?.hasError('required')) {
+          <mat-error>
+            Email Id is required
+          </mat-error>
+        }
+      </mat-form-field>
+    </div>
+    <div class="popup-search-field">
+      <mat-form-field appearance="outline" class="row">
+        <mat-label>Password</mat-label>
+        <input
+          matInput
+          required
+          minlength="8"
+          placeholder="Enter Password"
+          formControlName="password"
+          type="password"
+          type="{{ showPassword ? 'password' : 'text' }}"
+          />
+        <button
+          mat-icon-button
+          color="warn"
+          matSuffix
+          (click)="togglePasswordVisibility()"
+          >
+          <mat-icon style="font-size: 20px; cursor: pointer">{{
+            showPassword ? "visibility_off" : "visibility"
+          }}</mat-icon>
+        </button>
+        <!-- SHOW AND HIDE PASSWORD -->
+        @if (fieldHasError('password')) {
+          <mat-error>
+            {{ getErrorMessage("password") }}
+          </mat-error>
+        }
+      </mat-form-field>
+    </div>
+  </form>
+
+  <div style="display: flex; gap: 10px; justify-content: center">
+    <button mat-raised-button type="button" [mat-dialog-close]="false">
+      <mat-icon>cancel</mat-icon> Cancel
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="onAddUserSubmit()"
+      [disabled]="adduserForm.invalid"
+      >
+      Add Employee <mat-icon>person</mat-icon>
+    </button>
+  </div>
+</div>

@@ -1,0 +1,144 @@
+<div class="permission-container">
+  <h2>Change Role</h2>
+  <div class="permission-box">
+    <p>Create : {{ this.Create }}</p>
+    <p>Read : {{ this.Read }}</p>
+    <p>Update : {{ this.Update }}</p>
+    <p>Delete : {{ this.Delete }}</p>
+    <p>Manage : {{ this.Manage }}</p>
+  </div>
+</div>
+
+<mat-card>
+  <div class="container-box">
+    <div class="update-role-info">
+      <h1>Name : {{ employeeData?.name }}</h1>
+<h1>Employee Id : {{ employeeData?.id ? getFormattedId(employeeData.id) : '' }}</h1>
+    </div>
+
+    <div class="change-role-content">
+      <div class="role-class-table">
+        @for (a of allPermissionData; track a; let i = $index) {
+          <p
+            (click)="handleSelectClass(a.name, i)"
+          [ngClass]="{
+            'make-it-highlighted': isHighlighted(a.name),
+            'make-it-active': a.name === currentActiveRole
+          }"
+            class="all-perms-ps"
+            >
+            {{ a.name }}
+          </p>
+        }
+      </div>
+      <div class="role-segregation">
+        <div class="role-segregation-section">
+          @for (a of types; track a) {
+            <div
+              class="type-divs"
+              [ngClass]="{ 'active-type-div': currentAtciveType === a }"
+              (click)="handleClickType(a)"
+              >
+              {{ a }}
+            </div>
+          }
+        </div>
+        <div class="role-segregation-section show-permission-div">
+          <mat-selection-list>
+            @for (a of segregatedData['Create']; track a) {
+              <mat-list-option
+                [selected]="handleSelectionStatus(a['name'])"
+              [hidden]="
+                (currentAtciveType != 'Create' && currentAtciveType != 'All') ||
+                currentActiveRole == ''
+                  ? false
+                  : !roleToShowOnClick.includes(a['name'])
+              "
+                (click)="handleSelect(a['name'], $event)"
+                >
+                {{ a["name"] }}
+              </mat-list-option>
+            }
+            @for (a of segregatedData['Read']; track a) {
+              <mat-list-option
+                [selected]="handleSelectionStatus(a['name'])"
+              [hidden]="
+                (currentAtciveType != 'Read' && currentAtciveType != 'All') ||
+                currentActiveRole == ''
+                  ? false
+                  : !roleToShowOnClick.includes(a['name'])
+              "
+                (click)="handleSelect(a['name'], $event)"
+                >
+                {{ a["name"] }}
+              </mat-list-option>
+            }
+            @for (a of segregatedData['Update']; track a) {
+              <mat-list-option
+                [selected]="handleSelectionStatus(a['name'])"
+              [hidden]="
+                (currentAtciveType != 'Update' && currentAtciveType != 'All') ||
+                currentActiveRole == ''
+                  ? false
+                  : !roleToShowOnClick.includes(a['name'])
+              "
+                (click)="handleSelect(a['name'], $event)"
+                >
+                {{ a["name"] }}
+              </mat-list-option>
+            }
+            @for (a of segregatedData['Delete']; track a) {
+              <mat-list-option
+                [selected]="handleSelectionStatus(a['name'])"
+              [hidden]="
+                (currentAtciveType != 'Delete' && currentAtciveType != 'All') ||
+                currentActiveRole == ''
+                  ? false
+                  : !roleToShowOnClick.includes(a['name'])
+              "
+                (click)="handleSelect(a['name'], $event)"
+                >
+                {{ a["name"] }}
+              </mat-list-option>
+            }
+            @for (a of segregatedData['Manage']; track a) {
+              <mat-list-option
+                [selected]="handleSelectionStatus(a['name'])"
+              [hidden]="
+                (currentAtciveType != 'Manage' && currentAtciveType != 'All') ||
+                currentActiveRole == ''
+                  ? false
+                  : !roleToShowOnClick.includes(a['name'])
+              "
+                (click)="handleSelect(a['name'], $event)"
+                >
+                {{ a["name"] }}
+              </mat-list-option>
+            }
+          </mat-selection-list>
+          @if (
+            currentAtciveType != 'All' &&
+            segregatedData[currentAtciveType].length === 0
+            
+            ) {
+            <p
+              id="will-appear-here"
+              >
+              No roles for {{ currentAtciveType }} type, currently...
+            </p>
+          }
+        </div>
+      </div>
+    </div>
+    <div style="display: flex; justify-content: center">
+      <button
+        style="margin-top: 15px"
+        (click)="updateRole()"
+        mat-raised-button
+        color="primary"
+        >
+        Change Role
+      </button>
+    </div>
+  </div>
+</mat-card>

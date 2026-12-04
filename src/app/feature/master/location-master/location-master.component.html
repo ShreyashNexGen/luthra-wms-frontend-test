@@ -1,0 +1,364 @@
+<div class="page-shell">
+
+  <!-- Header -->
+  <div class="page-header-wrap">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="breadcrumb-bar">
+          <div class="breadcrumb-pill">
+            <mat-icon>home</mat-icon><span>Home</span>
+          </div>
+          <span class="breadcrumb-sep">›</span>
+          <div class="breadcrumb-pill active"><span>Locations</span></div>
+        </div>
+      </div>
+      <div class="page-header-right">
+        <button mat-flat-button class="btn-top btn-download" (click)="downloadCSV()">
+          <mat-icon>download</mat-icon> Download
+        </button>
+        <button mat-flat-button class="btn-top btn-filter" (click)="toggleFilters()">
+          <mat-icon>filter_list</mat-icon>
+          {{ showFilters ? 'Hide Filters' : 'Show Filters' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+<!-- Stats Strip -->
+<div class="stats-strip">
+
+  <div
+    class="stat-card"
+    title="Total number of locations in the system"
+  >
+    <span class="stat-label">Total</span>
+    <span class="stat-value">{{ stats.total }}</span>
+  </div>
+
+  <div
+    class="stat-card stat-empty"
+    title="No pallet and no material present in the location"
+  >
+    <span class="stat-label">Empty</span>
+    <span class="stat-value">{{ stats.empty }}</span>
+  </div>
+
+  <div
+    class="stat-card stat-occupied"
+    title="Location currently contains stored material or pallet"
+  >
+    <span class="stat-label">Occupied</span>
+    <span class="stat-value">{{ stats.occupied }}</span>
+  </div>
+
+  <div
+    class="stat-card stat-empty-pallet"
+    title="An empty pallet exists in the location without material"
+  >
+    <span class="stat-label">Empty Pallet</span>
+    <span class="stat-value">{{ stats.emptyPallet }}</span>
+  </div>
+
+  <div
+    class="stat-card stat-reserved"
+    title="Location reserved for incoming stock or task allocation"
+  >
+    <span class="stat-label">Reserved</span>
+    <span class="stat-value">{{ stats.reserved }}</span>
+  </div>
+
+  <div
+    class="stat-card stat-blocked"
+    title="Location blocked and cannot be used for operations"
+  >
+    <span class="stat-label">Blocked</span>
+    <span class="stat-value">{{ stats.blocked }}</span>
+  </div>
+
+  <div
+    class="stat-card stat-maintenance"
+    title="Location currently under maintenance"
+  >
+    <span class="stat-label">Maintenance</span>
+    <span class="stat-value">{{ stats.maintenance }}</span>
+  </div>
+
+</div>
+
+  <!-- Main Card -->
+  <mat-card class="main-card">
+
+    <div class="top-table-bar">
+      <div class="entries-row">
+        <span>Show</span>
+        <select [(ngModel)]="pageSize" (change)="onPageSizeChange()">
+          <option [value]="10">10</option>
+          <option [value]="25">25</option>
+          <option [value]="50">50</option>
+          <option [value]="100">100</option>
+        </select>
+        <span>entries</span>
+      </div>
+      <div class="total-records">Total: <strong>{{ totalRecords }}</strong> records</div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar" *ngIf="showFilters" [@filterSlide]>
+
+      <!-- Row 1: 6 fields — main filters -->
+      <div class="filter-row row-6">
+
+        <div class="filter-field">
+          <mat-form-field appearance="outline">
+            <mat-label>Stacker</mat-label>
+            <mat-select [(ngModel)]="filters.stackerNumber">
+              <mat-option value="">All</mat-option>
+              <mat-option *ngFor="let s of stackerOptions" [value]="s">S{{ s }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="filter-field">
+          <mat-form-field appearance="outline">
+            <mat-label>Column</mat-label>
+            <mat-select [(ngModel)]="filters.columnNumber">
+              <mat-option value="">All</mat-option>
+              <mat-option *ngFor="let c of columnOptions" [value]="c">C{{ c }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="filter-field">
+          <mat-form-field appearance="outline">
+            <mat-label>Row</mat-label>
+            <mat-select [(ngModel)]="filters.rowNumber">
+              <mat-option value="">All</mat-option>
+              <mat-option *ngFor="let r of rowOptions" [value]="r">R{{ r }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="filter-field">
+          <mat-form-field appearance="outline">
+            <mat-label>Location Code</mat-label>
+            <input matInput [(ngModel)]="filters.locationCode" placeholder="e.g. S1-C1" />
+          </mat-form-field>
+        </div>
+
+        <div class="filter-field">
+          <mat-form-field appearance="outline">
+            <mat-label>Status</mat-label>
+            <mat-select [(ngModel)]="filters.locationStatus">
+              <mat-option value="">All</mat-option>
+              <mat-option *ngFor="let s of locationStatusOptions" [value]="s.value">{{ s.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="filter-field">
+          <mat-form-field appearance="outline">
+            <mat-label>Pallet ID</mat-label>
+            <input matInput type="number" min="0" [(ngModel)]="filters.palletId" />
+          </mat-form-field>
+        </div>
+
+      </div>
+
+      <!-- Extended Search Toggle -->
+      <div class="extended-toggle">
+        <button class="extended-btn" (click)="toggleAdvanced()">
+          <mat-icon>{{ showAdvanced ? 'remove' : 'add' }}</mat-icon>
+          {{ showAdvanced ? 'Hide Extended Search' : 'Extended Search' }}
+        </button>
+      </div>
+
+      <!-- Row 2: 4 fields — extended -->
+      <div class="filter-row row-4" *ngIf="showAdvanced" [@filterSlide]>
+
+        <div class="filter-field">
+          <mat-form-field appearance="outline">
+            <mat-label>Location ID</mat-label>
+            <input matInput type="number" min="1" [(ngModel)]="filters.locationId" />
+          </mat-form-field>
+        </div>
+
+        <div class="filter-field">
+          <mat-form-field appearance="outline">
+            <mat-label>Direction</mat-label>
+            <mat-select [(ngModel)]="filters.direction">
+              <mat-option value="">All</mat-option>
+              <mat-option *ngFor="let d of directionOptions" [value]="d.value">{{ d.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="filter-field">
+          <mat-form-field appearance="outline">
+            <mat-label>Dip</mat-label>
+            <mat-select [(ngModel)]="filters.dipNumber">
+              <mat-option value="">All</mat-option>
+              <mat-option *ngFor="let d of dipOptions" [value]="d.value">{{ d.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="filter-field">
+          <mat-form-field appearance="outline">
+            <mat-label>Pallet Present</mat-label>
+            <mat-select [(ngModel)]="filters.palletPresent">
+              <mat-option value="">All</mat-option>
+              <mat-option *ngFor="let b of booleanOptions" [value]="b.value">{{ b.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="filter-field">
+          <mat-form-field appearance="outline">
+            <mat-label>Material Present</mat-label>
+            <mat-select [(ngModel)]="filters.materialPresent">
+              <mat-option value="">All</mat-option>
+              <mat-option *ngFor="let b of booleanOptions" [value]="b.value">{{ b.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+      </div>
+
+      <!-- Buttons -->
+      <div class="btn-row-center">
+        <button class="action-btn search-btn" (click)="onSearch()">
+          <mat-icon>search</mat-icon> Search
+        </button>
+        <button class="action-btn reset-btn" (click)="clearFilters()">
+          <mat-icon>refresh</mat-icon> Reset
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive">
+      <table mat-table [dataSource]="dataSource" matSort class="custom-table">
+
+        <ng-container matColumnDef="locationId">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+          <td mat-cell *matCellDef="let row"><span class="id-cell">{{ row.locationId }}</span></td>
+        </ng-container>
+
+        <ng-container matColumnDef="stackerNumber">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Stacker</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="stacker-chip" [ngClass]="getStackerClass(row.stackerNumber)">S{{ row.stackerNumber }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="columnNumber">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Column</th>
+          <td mat-cell *matCellDef="let row">C{{ row.columnNumber }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="rowNumber">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Row</th>
+          <td mat-cell *matCellDef="let row">R{{ row.rowNumber }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="direction">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Direction</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="dir-chip" [class.dir-left]="row.direction === 'L0'" [class.dir-right]="row.direction === 'R1'">
+              {{ row.direction }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="dipNumber">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Dip</th>
+          <td mat-cell *matCellDef="let row">{{ row.dipNumber }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="locationCode">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Location Code</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="location-chip">{{ row.locationCode }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="locationStatus">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="status-badge" [ngClass]="getStatusClass(row.locationStatus)">
+              {{ row.locationStatus | titlecase }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="palletPresent">
+          <th mat-header-cell *matHeaderCellDef>Pallet</th>
+          <td mat-cell *matCellDef="let row">
+            <mat-icon class="bool-icon" [class.bool-true]="row.palletPresent" [class.bool-false]="!row.palletPresent">
+              {{ row.palletPresent ? 'check_circle' : 'cancel' }}
+            </mat-icon>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="materialPresent">
+          <th mat-header-cell *matHeaderCellDef>Material</th>
+          <td mat-cell *matCellDef="let row">
+            <mat-icon class="bool-icon" [class.bool-true]="row.materialPresent" [class.bool-false]="!row.materialPresent">
+              {{ row.materialPresent ? 'check_circle' : 'cancel' }}
+            </mat-icon>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="palletId">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Pallet ID</th>
+          <td mat-cell *matCellDef="let row">
+            <span *ngIf="row.palletId > 0" class="pallet-id-chip">{{ row.palletId }}</span>
+            <span *ngIf="row.palletId === 0" class="no-pallet">—</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Type</th>
+          <td mat-cell *matCellDef="let row"><span class="type-chip">{{ row.type }}</span></td>
+        </ng-container>
+
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef>Action</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="action-btns">
+              <button mat-icon-button class="btn-view" (click)="openViewPage(row)" matTooltip="View Location">
+                <mat-icon>visibility</mat-icon>
+              </button>
+              <button mat-icon-button class="btn-edit" (click)="openEditPage(row)" matTooltip="Edit Location">
+                <mat-icon>edit</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
+            <mat-icon>location_off</mat-icon>
+            <span>No locations found</span>
+          </td>
+        </tr>
+      </table>
+
+      <div class="spinner-overlay" *ngIf="isLoading">
+        <mat-progress-spinner mode="indeterminate" diameter="40"></mat-progress-spinner>
+      </div>
+    </div>
+
+    <app-pagination
+      [currentPage]="currentPage"
+      [lastPage]="totalPages"
+      [message]="message"
+      (pageChanged)="goToPage($event)">
+    </app-pagination>
+
+  </mat-card>
+</div>

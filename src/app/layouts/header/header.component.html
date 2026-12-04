@@ -1,0 +1,134 @@
+<div *ngIf="!isAuthenticated()">
+  <div class="header">
+    <div><img class="img-responsive1" src="assets/companyLogo.png"></div>
+    <div style="display: flex;">
+      <div class="toolbar-navigation">
+        <ng-container *ngIf="currentUser | async as user;else noUser">
+          <a mat-icon-button [routerLink]="['/']" matTooltip="Home" color="primart">
+            <mat-icon>home</mat-icon>
+          </a>
+          <a mat-icon-button [routerLink]="['/user-list']" matTooltip="User List" color="primart" *ngIf="user.role>1">
+            <mat-icon>group</mat-icon>
+          </a>
+          <!-- USER MENU -->
+
+          <ul><li class="notification-wrapper">
+            <button class="notification-icon" (click)="toggleNotifications()">
+              <i class="fas fa-bell"></i> <span *ngIf="unreadCount() > 0" class="badge">{{ unreadCount() }}</span>
+            </button>
+            <app-notification-list *ngIf="showNotifications()"></app-notification-list>
+          </li>
+          </ul>
+
+          <button matTooltip="User Menu" mat-icon-button [matMenuTriggerFor]="menu" aria-label="User Menu">
+            <mat-icon>account_circle</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item disabled>
+              <mat-icon>person</mat-icon>
+              <span>{{ user?.name }}</span>
+            </button>
+            <button mat-menu-item (click)="logOut()">
+              <mat-icon color="warn">logout</mat-icon>
+              <span>Logout</span>
+            </button>
+          </mat-menu>
+        </ng-container>
+        <ng-template #noUser>
+          <button matTooltip="User Menu" mat-icon-button [matMenuTriggerFor]="menu" aria-label="User Menu">
+            <mat-icon>account_circle</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item disabled>
+              <mat-icon>no_accounts</mat-icon>
+              <span>Deleted User</span>
+            </button>
+            <button mat-menu-item (click)="logOut()">
+              <mat-icon color="warn">logout</mat-icon>
+              <span>Logout</span>
+            </button>
+          </mat-menu>
+        </ng-template>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<div *ngIf="isAuthenticated()">
+  <div class="header">
+    <div><img class="img-responsive" src="assets/companyLogo.png"></div>
+
+    <div style="display: flex;">
+
+      <!-- In your component template file -->
+      <div class="search-container">
+        <input type="text" placeholder="Search...">
+        <span class="search-icon">
+          <mat-icon class="my-icon">search</mat-icon>
+        </span>
+      </div>
+      <div> <button matTooltip="User mail" mat-icon-button
+          style="background-color: #E5F2FF; margin-left: 10px;margin-right: 10px;" aria-label="User mail">
+          <i class="gg-mail" style="border-color: #1976D2; margin-left: 3px;"></i>
+        </button></div>
+      <div style="display: flex; justify-content: center;padding-bottom: 10px;">
+        <button mat-raised-button style="margin-top: 5px;background-color: #1976D2;color:white">Admin</button>
+      </div>
+      <div>
+        <img style="border-radius: 50%; height:2rem; width:2rem;margin-top: 8px; margin-left: 15px; margin-right: 10px;"
+          src="assets/userimage.png">
+
+      </div>
+      <div style="margin-top: 3px;">
+        <b>
+          {{username}}
+        </b><br>
+        Emp0003
+      </div>
+      <div class="toolbar-navigation">
+        <ng-container *ngIf="currentUser | async as user;else noUser">
+          <a mat-icon-button [routerLink]="['/']" matTooltip="Home" color="primart">
+            <mat-icon>home</mat-icon>
+          </a>
+          <a mat-icon-button [routerLink]="['/user-list']" matTooltip="User List" color="primart" *ngIf="user.role>1">
+            <mat-icon>group</mat-icon>
+          </a>
+
+          <button matTooltip="User Menu" mat-icon-button [matMenuTriggerFor]="menu" aria-label="User Menu">
+            <mat-icon>account_circle</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item disabled>
+              <mat-icon>person</mat-icon>
+              <span>{{ user?.name }}</span>
+            </button>
+            <button mat-menu-item (click)="logOut()">
+              <mat-icon color="warn">logout</mat-icon>
+              <span>Logout</span>
+            </button>
+          </mat-menu>
+        </ng-container>
+        <ng-template #noUser>
+          <button matTooltip="User Menu" mat-icon-button [matMenuTriggerFor]="menu" aria-label="User Menu">
+            <mat-icon>account_circle</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item disabled>
+              <mat-icon>no_accounts</mat-icon>
+              <span>Deleted User</span>
+            </button>
+            <button mat-menu-item (click)="logOut()">
+              <mat-icon color="warn">logout</mat-icon>
+              <span>Logout</span>
+            </button>
+          </mat-menu>
+        </ng-template>
+
+      </div>
+
+    </div>
+  </div>
+</div>

@@ -1,0 +1,177 @@
+@if (!isAuthenticated()) {
+  <div class="zoomNav">
+    <div class="header">
+      <div style="padding: 1rem">
+        <img class="img-responsive1" src="assets/companyLogo.png" />
+      </div>
+    </div>
+  </div>
+}
+@if (isAuthenticated()) {
+  <div class="header">
+    <div>
+      <div style="display: flex; gap: 10px; padding: 0.37rem 0 0 0">
+        <div class="sidenavuper">
+          <div class="logo-container">
+            <button class="logo" (click)="toggleCollapse()">
+              <i class="fa fa-bars"></i>
+            </button>
+            @if (collapsed) {
+              <div class="logo-text" @fadeInOut></div>
+            }
+          </div>
+          @if (collapsed) {
+            <div
+              class="sidenav"
+              [ngClass]="collapsed ? 'sidenav-collapsed' : ''"
+              >
+              <div class="scrollwrap scrollwrap_delayed">
+                <ul class="sidenav-nav">
+                  @for (data of navData; track data) {
+                    <li class="sidenav-nav-item">
+                      @if (data.items && data.items.length > 0) {
+                        <a
+                          class="sidenav-nav-link"
+                          (click)="handleClick(data)"
+                          [ngClass]="getActiveClass(data)"
+                          >
+                          <i class="sidenav-link-icon" [class]="data.icon"></i>
+                          @if (collapsed) {
+                            <span class="sidenav-link-text" @fadeInOut>
+                              {{ data.label }}
+                            </span>
+                          }
+                          @if (data.items && collapsed) {
+                            <i
+                              class="menu-collapse-icon"
+                    [ngClass]="
+                      !data.expanded
+                        ? 'fal fa-angle-right'
+                        : 'fal fa-angle-down'
+                    "
+                            ></i>
+                          }
+                        </a>
+                      }
+                      @if (!data.items || (data.items && data.items.length === 0)) {
+                        <a
+                          class="sidenav-nav-link"
+                          [routerLink]="[data.routeLink]"
+                          routerLinkActive="active"
+                          [routerLinkActiveOptions]="{ exact: true }"
+                          (click)="shrinkItems(data)"
+                          >
+                          <i class="sidenav-link-icon" [class]="data.icon"></i>
+                          @if (collapsed) {
+                            <span class="sidenav-link-text" @fadeInOut>
+                              {{ data.label }}
+                            </span>
+                          }
+                        </a>
+                      }
+                      @if (collapsed && data.items && data.items.length > 0) {
+                        <div>
+                          <app-sublevel-menu
+                            [data]="data"
+                            [collapsed]="collapsed"
+                            [multiple]="multiple"
+                            [expanded]="data.expanded"
+                          ></app-sublevel-menu>
+                        </div>
+                      }
+                    </li>
+                  }
+                  <hr style="border: 1px solid black; width: 100%" />
+                  <li class="sidenav-nav-item1">
+                    <a class="sidenav-nav-link1">
+                      <i
+                        class="sidenav-link-icon1"
+                        class="fa fa-sign-out"
+                        style="font-size: 22px"
+                      ></i>
+                      <span class="sidenav-link-text1" (click)="logOut()">
+                        Logout
+                      </span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          }
+        </div>
+        <a routerLink="/">
+          <img
+            class="img-responsive"
+            src="assets/companyLogo.png"
+            alt="Company Logo"
+            />
+        </a>
+      </div>
+    </div>
+    <!--<ul><li class="notification-wrapper">
+      <button class="notification-icon" (click)="toggleNotifications()">
+        <i class="fas fa-bell"></i> <span *ngIf="unreadCount() > 0" class="badge">{{ unreadCount() }}</span>
+      </button>
+      <app-notification-list *ngIf="showNotifications()"></app-notification-list>
+    </li>
+    </ul>-->
+    <div style="display: flex; padding: 0.5rem; margin-right: 1.5rem; gap: 5px">
+      <div class="circle-emoji" style="border: 1px solid black">
+        {{ getInitials() }}
+      </div>
+      <div style="margin-top: 3px; font-weight: bold">
+        {{ username }}
+        <br />
+        <h4
+          [ngClass]="t.menuOpen ? 'active' : 'inActive'"
+          #t="matMenuTrigger"
+          mat-button
+          [mat-menu-trigger-for]="menus"
+          >
+          Emp{{ octalId }}
+        </h4>
+        <mat-menu class="mainNavMenu" #menus="matMenu">
+          <a routerLink="/dashboard" class="matmenu" style="text-align: center">
+            View Profile
+          </a>
+          <div class="matmenu" style="text-align: center" (click)="logOut()">
+            LogOut
+          </div>
+        </mat-menu>
+        <mat-menu class="mainNavMenu" #menus1="matMenu">
+          <a routerLink="/dashboard" class="matmenu" style="text-align: center">
+            View Profile
+          </a>
+          <div class="matmenu" style="text-align: center" (click)="logOut()">
+            LogOut
+          </div>
+        </mat-menu>
+      </div>
+      <!--<mat-icon
+        [ngClass]="t.menuOpen ? 'active' : 'inActive'"
+        #t="matMenuTrigger"
+        mat-button
+        [mat-menu-trigger-for]="menus1"
+        class="notification-icon"
+        matBadge="0"
+        matBadgeColor="accent"
+        aria-label="Notifications"
+        >
+        notifications
+      </mat-icon>-->
+
+      <mat-icon  
+      matBadge="{{ unreadCount() }}"
+      matBadgeColor="accent"
+      aria-label="Notifications"
+      (click)="toggleNotifications()"
+      class="notification-mt"
+      >notifications</mat-icon>
+      <!--<button class="notification-icon" (click)="toggleNotifications()">
+        <i class="fas fa-bell"></i> <span *ngIf="unreadCount() > 0" class="badge">{{ unreadCount() }}</span>
+      </button>-->
+      <app-notification-list *ngIf="showNotifications()"></app-notification-list>
+
+    </div>
+  </div>
+}

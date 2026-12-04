@@ -1,0 +1,247 @@
+<div class="page-shell">
+
+  <!-- Header / Action Bar -->
+  <div class="page-header-wrap">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="breadcrumb-bar">
+          <div class="breadcrumb-pill" (click)="onCancel()">
+            <mat-icon>home</mat-icon><span>Home</span>
+          </div>
+          <span class="breadcrumb-sep">›</span>
+          <div class="breadcrumb-pill" (click)="onCancel()"><span>Material</span></div>
+          <span class="breadcrumb-sep">›</span>
+          <div class="breadcrumb-pill active">
+            <span>Add</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- Main Editable Form -->
+    <div class="edit-card edit-card-add">
+      <div class="card-top-row">
+        <div class="card-title-block">
+          <h2>Create New Material</h2>
+        </div>
+        <div class="page-header-right">
+          <span class="info-tag">
+            <mat-icon>person</mat-icon>
+            Creating as <strong>{{ currentUserName || 'Admin' }}</strong>
+          </span>
+        </div>
+      </div>
+
+      <form [formGroup]="form">
+
+        <!-- All fields, unified — no required/additional split -->
+        <div class="edit-grid four-col">
+
+          <!-- Plant -->
+          <div class="field-wrap">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">local_shipping</mat-icon>Plant
+              <mat-icon class="star-icon" matTooltip="Important field">star</mat-icon>
+            </label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="plant" maxlength="20" placeholder="e.g. 1204" />
+            </mat-form-field>
+            <div *ngIf="form.get('plant')?.invalid && form.get('plant')?.touched">
+              <span class="field-error" *ngIf="form.get('plant')?.hasError('required')">Plant is required</span>
+              <span class="field-error" *ngIf="form.get('plant')?.hasError('maxlength')">Maximum 20 characters allowed</span>
+            </div>
+          </div>
+
+          <!-- Mat Type — free text -->
+          <div class="field-wrap">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">category</mat-icon>Mat Type
+              <mat-icon class="star-icon" matTooltip="Important field">star</mat-icon>
+            </label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="matType" maxlength="20" placeholder="e.g. Z802" />
+            </mat-form-field>
+            <div *ngIf="form.get('matType')?.invalid && form.get('matType')?.touched">
+              <span class="field-error" *ngIf="form.get('matType')?.hasError('required')">Mat Type is required</span>
+              <span class="field-error" *ngIf="form.get('matType')?.hasError('maxlength')">Maximum 20 characters allowed</span>
+            </div>
+          </div>
+
+          <!-- UOM -->
+          <div class="field-wrap">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">straighten</mat-icon>UOM
+              <mat-icon class="star-icon" matTooltip="Important field">star</mat-icon>
+            </label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="uom" maxlength="10" placeholder="e.g. EA" />
+            </mat-form-field>
+            <div *ngIf="form.get('uom')?.invalid && form.get('uom')?.touched">
+              <span class="field-error" *ngIf="form.get('uom')?.hasError('required')">UOM is required</span>
+              <span class="field-error" *ngIf="form.get('uom')?.hasError('maxlength')">Maximum 10 characters allowed</span>
+            </div>
+          </div>
+
+          <div class="field-wrap">
+            <label class="field-label"><mat-icon class="lbl-icon">tag</mat-icon>Mat No</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="matNo" maxlength="30" placeholder="e.g. AAPRXX-00NA-AQ20XX" />
+            </mat-form-field>
+          </div>
+
+          <!-- Mat Category — now a fixed Solid / Liquid dropdown, not free text -->
+          <div class="field-wrap">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">category</mat-icon>Mat Category
+              <mat-icon class="star-icon" matTooltip="Important field">star</mat-icon>
+            </label>
+            <mat-form-field appearance="outline">
+              <mat-select formControlName="matCategory" placeholder="Select category">
+                <mat-option *ngFor="let c of matCategoryOptions" [value]="c.code">
+                  <span class="cat-opt-dot" [ngClass]="'dot-' + c.code.toLowerCase()"></span>
+                  {{ c.label }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            <div *ngIf="form.get('matCategory')?.invalid && form.get('matCategory')?.touched">
+              <span class="field-error" *ngIf="form.get('matCategory')?.hasError('required')">Mat Category is required</span>
+            </div>
+          </div>
+
+          <div class="field-wrap">
+            <label class="field-label"><mat-icon class="lbl-icon">assessment</mat-icon>Valuation Type</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="valuationType" maxlength="20" />
+            </mat-form-field>
+          </div>
+
+          <div class="field-wrap">
+            <label class="field-label"><mat-icon class="lbl-icon">group_work</mat-icon>Mat Group</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="matGroup" maxlength="20" placeholder="e.g. S" />
+            </mat-form-field>
+          </div>
+
+          <div class="field-wrap">
+            <label class="field-label"><mat-icon class="lbl-icon">shopping_cart</mat-icon>Purchasing Group</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="purchasingGroup" maxlength="20" />
+            </mat-form-field>
+          </div>
+
+          <div class="field-wrap">
+            <label class="field-label"><mat-icon class="lbl-icon">sort</mat-icon>ABC Indicator</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="abcIndicator" maxlength="5" />
+            </mat-form-field>
+          </div>
+
+          <div class="field-wrap">
+            <label class="field-label"><mat-icon class="lbl-icon">inventory_2</mat-icon>MRP Type</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="mrpType" maxlength="10" />
+            </mat-form-field>
+          </div>
+
+          <div class="field-wrap">
+            <label class="field-label"><mat-icon class="lbl-icon">class</mat-icon>Valuation Class</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="valuationClass" maxlength="20" placeholder="e.g. 802" />
+            </mat-form-field>
+          </div>
+
+          <div class="field-wrap">
+            <label class="field-label"><mat-icon class="lbl-icon">price_check</mat-icon>Price Control</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="priceControl" maxlength="5" placeholder="e.g. V" />
+            </mat-form-field>
+          </div>
+
+          <!-- Unit Rate: currency value, decimals allowed, no negative values -->
+          <div class="field-wrap">
+            <label class="field-label"><mat-icon class="lbl-icon">payments</mat-icon>Unit Rate</label>
+            <mat-form-field appearance="outline">
+              <input matInput type="number" min="0" formControlName="unitrate" />
+            </mat-form-field>
+            <div *ngIf="form.get('unitrate')?.invalid && form.get('unitrate')?.touched">
+              <span class="field-error" *ngIf="form.get('unitrate')?.hasError('min')">Unit Rate cannot be negative</span>
+            </div>
+          </div>
+
+          <div class="field-wrap">
+            <label class="field-label"><mat-icon class="lbl-icon">currency_exchange</mat-icon>Currency</label>
+            <mat-form-field appearance="outline">
+              <mat-select formControlName="currency" placeholder="Select currency">
+                <mat-option value="">— None —</mat-option>
+                <mat-option *ngFor="let c of currencyOptions" [value]="c.code">
+                  {{ c.code }} — {{ c.label }} ({{ c.symbol }})
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <!-- Price Unit: the quantity the Unit Rate is priced per -->
+          <div class="field-wrap">
+            <label class="field-label"><mat-icon class="lbl-icon">payments</mat-icon>Price Unit</label>
+            <mat-form-field appearance="outline">
+              <input matInput type="number" min="0" formControlName="priceUnit" placeholder="e.g. 1" />
+            </mat-form-field>
+            <div *ngIf="form.get('priceUnit')?.invalid && form.get('priceUnit')?.touched">
+              <span class="field-error" *ngIf="form.get('priceUnit')?.hasError('min')">Price Unit cannot be negative</span>
+            </div>
+          </div>
+
+          <!-- Qty: whole numbers only, no negative values. step=1 (not 0.01!) -->
+          <div class="field-wrap">
+            <label class="field-label"><mat-icon class="lbl-icon">numbers</mat-icon>Qty</label>
+            <mat-form-field appearance="outline">
+              <input matInput type="number" step="1" min="0" formControlName="qty" />
+            </mat-form-field>
+            <div *ngIf="form.get('qty')?.invalid && form.get('qty')?.touched">
+              <span class="field-error" *ngIf="form.get('qty')?.hasError('min')">Qty cannot be negative</span>
+              <span class="field-error" *ngIf="form.get('qty')?.hasError('pattern')">Qty must be a whole number</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Description — full width row -->
+        <div class="field-wrap full-row">
+          <label class="field-label">
+            <mat-icon class="lbl-icon">description</mat-icon>Description
+            <mat-icon class="star-icon" matTooltip="Important field">star</mat-icon>
+          </label>
+          <mat-form-field appearance="outline">
+            <input matInput formControlName="desc" maxlength="200" placeholder="Min 3 characters, max 200" />
+          </mat-form-field>
+          <div class="field-meta">
+            <span class="char-count">{{ form.get('desc')?.value?.length ?? 0 }} / 200</span>
+          </div>
+          <div *ngIf="form.get('desc')?.invalid && form.get('desc')?.touched">
+            <span class="field-error" *ngIf="form.get('desc')?.hasError('required')">Description is required</span>
+            <span class="field-error" *ngIf="form.get('desc')?.hasError('minlength')">Minimum 3 characters required</span>
+            <span class="field-error" *ngIf="form.get('desc')?.hasError('maxlength')">Maximum 200 characters allowed</span>
+          </div>
+        </div>
+
+      </form>
+
+      <!-- Bottom Actions -->
+      <div class="bottom-action-bar">
+        <button mat-raised-button type="button" class="btn-secondary" (click)="onCancel()">
+          <mat-icon>arrow_back</mat-icon> Cancel
+        </button>
+        <button mat-raised-button type="button" class="btn-save" [disabled]="form.invalid || saving" (click)="onSave()">
+          <mat-icon>{{ saving ? 'hourglass_top' : 'save' }}</mat-icon>
+          {{ saving ? 'Saving…' : 'Save Material' }}
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+</div>

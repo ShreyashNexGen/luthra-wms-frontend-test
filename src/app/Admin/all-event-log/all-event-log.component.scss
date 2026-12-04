@@ -1,0 +1,437 @@
+th {
+  background-color: #e5f2ff !important;
+}
+
+.table-responsive {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+
+.sub_breadcrumb {
+  font-weight: bold;
+  margin: 0;
+}
+
+.container-box {
+  padding: 0 0.5rem 0.5rem 0.5rem;
+}
+
+.mat-row,
+.mat-header-row {
+  display: table-row;
+}
+
+.mat-mdc-form-field {
+  font-size: 10px;
+  width: 100%;
+  position: relative;
+}
+
+td {
+  text-align: center;
+  padding: 0px 5px;
+}
+
+th {
+  text-align: center;
+  padding: 0;
+}
+
+* {
+  font-size: 10px;
+  box-sizing: border-box;
+}
+
+.download-excel-button {
+  background-color: #fff;
+  color: #000;
+  font-weight: 500;
+  border: 2px solid green;
+  border-radius: 5px;
+  padding: 6px 12px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* ───────────── Filter Bar ───────────── */
+.filter-bar {
+  background-color: #fafafa;
+  padding: 6px 8px 8px;
+  border-radius: 8px;
+  border: 1px solid #ececec;
+}
+
+/* ───────────── SAME AS ROLES ───────────── */
+::ng-deep .mat-mdc-text-field-wrapper {
+  height: 40px !important;
+  background: #fafafa !important;
+}
+
+::ng-deep .mat-mdc-form-field-flex {
+  margin-top: -7px !important;
+}
+
+::ng-deep .mat-mdc-form-field .mat-mdc-floating-label.mdc-floating-label {
+  padding-bottom: 1.3125rem !important;
+}
+
+::ng-deep .mat-mdc-input-element,
+::ng-deep .mat-mdc-select-value-text,
+::ng-deep .mat-mdc-select-min-line {
+  font-size: 10px !important;
+}
+
+/* Datepicker popup */
+::ng-deep .mat-datepicker-content .mat-calendar {
+  width: 210px !important;
+  height: 270px !important;
+}
+
+::ng-deep .mat-calendar-header {
+  padding: 0 !important;
+}
+
+/* ───────────── Filter Layout ───────────── */
+.form-container-1 {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.basic-row {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.advanced-row {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 6px;
+}
+
+.field-item {
+  min-width: 0;
+}
+
+.username-block {
+  flex: 1.2;
+  min-width: 180px;
+}
+
+.action-block {
+  flex: 0.8;
+  min-width: 130px;
+}
+
+.api-block {
+  flex: 1;
+  min-width: 180px;
+}
+
+.desc-block {
+  flex: 1;
+  min-width: 180px;
+}
+
+.dt-block {
+  flex: 0.95;
+  min-width: 190px;
+}
+
+/* ───────────── User Dropdown ───────────── */
+.user-search-wrapper {
+  position: relative;
+}
+
+.user-dropdown {
+  position: absolute;
+  top: 42px;
+  left: 0;
+  right: 0;
+  z-index: 1200;
+  background: #fff;
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+.user-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  user-select: none;
+
+  &:hover {
+    background: #f3f7ff;
+  }
+
+  input[type='checkbox'] {
+    width: 13px;
+    height: 13px;
+    cursor: pointer;
+    flex-shrink: 0;
+    accent-color: #1976d2;
+  }
+
+  .user-name {
+    flex: 1;
+    font-size: 10px;
+    color: #222;
+    font-weight: 500;
+  }
+
+  .user-handle {
+    font-size: 9px;
+    color: #888;
+  }
+}
+
+.no-user-found {
+  padding: 10px 12px;
+  font-size: 10px;
+  color: #777;
+}
+
+.selected-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #e3f0ff;
+  border: 1px solid #90c3f9;
+  border-radius: 12px;
+  padding: 3px 8px;
+  font-size: 9px;
+  color: #1565c0;
+
+  button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 11px;
+    line-height: 1;
+    color: #1565c0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+
+    &:hover {
+      color: #f44336;
+    }
+  }
+}
+
+/* ───────────── Buttons ───────────── */
+.btn-row-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.action-btn {
+  height: 32px !important;
+  border-radius: 6px !important;
+  font-size: 10px !important;
+  padding: 0 14px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-width: 105px !important;
+
+  mat-icon,
+  .mat-icon {
+    font-size: 14px !important;
+    width: 14px !important;
+    height: 14px !important;
+    line-height: 14px !important;
+  }
+}
+
+/* ───────────── Entries ───────────── */
+.entries-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 5px 0 4px;
+
+  span {
+    font-size: 10px;
+  }
+
+  select {
+    height: 28px;
+    font-size: 10px;
+    padding: 0 6px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    outline: none;
+  }
+}
+
+/* ───────────── Table Layout Fix ───────────── */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* ───────────── Table ───────────── */
+table {
+  width: 100%;
+  min-width: 1400px;
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  /* Full all-around shadow — overrides mat-elevation-z8 which only shows bottom */
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.06),
+    0 2px 8px rgba(0, 0, 0, 0.10),
+    -2px 0 6px rgba(0, 0, 0, 0.05),
+    2px 0 6px rgba(0, 0, 0, 0.05) !important;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+th {
+  background-color: #e5f2ff !important;
+  text-align: center;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+td {
+  text-align: center;
+  padding: 4px 5px;
+  font-size: 10px;
+  vertical-align: middle;
+}
+
+/* ───────────── Badges ───────────── */
+.badge {
+  display: inline-block;
+  padding: 3px 7px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 9px;
+  text-transform: uppercase;
+  color: #fff;
+  letter-spacing: 0.2px;
+}
+
+.badge-get    { background: #4caf50; }
+.badge-post   { background: #2196f3; }
+.badge-put    { background: #ff9800; }
+.badge-patch  { background: #9c27b0; }
+.badge-delete { background: #f44336; }
+
+/* ───────────── Extended Search Button ───────────── */
+.extended-search-toggle {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.extended-btn {
+  height: 26px !important;
+  min-width: auto !important;
+  padding: 0 14px 0 10px !important;
+  border: 1px solid #4b5563 !important;
+  border-radius: 0 !important;
+  color: #111827 !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  box-shadow: none !important;
+  text-transform: none !important;
+  line-height: 1 !important;
+}
+
+.extended-btn:hover {
+  background: #f3f4f6 !important;
+  border-color: #374151 !important;
+}
+
+.extended-btn:focus,
+.extended-btn:active {
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.extended-btn mat-icon {
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  line-height: 20px !important;
+  color: #111827 !important;
+  margin: 0 !important;
+}
+
+/* ───────────── Expandable Cells ───────────── */
+.expandable-cell {
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background-color 0.15s;
+  position: relative;
+
+  &:hover {
+    background-color: #f0f7ff;
+  }
+
+  &.expanded {
+    white-space: normal;
+    overflow: visible;
+    word-break: break-word;
+    background-color: #e8f4fd;
+    vertical-align: top;
+  }
+}
+
+/* ───────────── Responsive ───────────── */
+@media (max-width: 1200px) {
+  .basic-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .advanced-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .basic-row,
+  .advanced-row {
+    grid-template-columns: 1fr;
+  }
+
+  .btn-row-center {
+    flex-direction: column;
+  }
+
+  .action-btn {
+    width: 100%;
+  }
+
+  .extended-search-toggle {
+    justify-content: center;
+  }
+
+  .extended-btn {
+    width: 100%;
+  }
+}

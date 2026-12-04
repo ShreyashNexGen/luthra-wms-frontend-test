@@ -1,0 +1,550 @@
+/* preinbound-add.component.scss — fully self-contained, no imports */
+
+/* ========================= PAGE ========================= */
+.page-shell {
+  padding: 8px 12px;
+  min-height: 100%;
+  background: #f4f6f9;
+}
+
+/* ========================= HEADER ========================= */
+.page-header-wrap {
+  background: #eef2f6;
+  border: 1px solid #d8e0ea;
+  border-radius: 6px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.page-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ========================= BREADCRUMB ========================= */
+.breadcrumb-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.breadcrumb-pill {
+  height: 24px;
+  background: #1976d2;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 0 9px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+
+  &.active {
+    background: #1259a7;
+    cursor: default;
+  }
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+    line-height: 14px;
+  }
+}
+
+.breadcrumb-sep {
+  color: #7b8794;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ========================= TOP BUTTONS ========================= */
+.btn-top {
+  height: 28px !important;
+  min-height: 28px !important;
+  border-radius: 4px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  padding: 0 11px !important;
+  line-height: 28px !important;
+  box-shadow: none !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  mat-icon, i {
+    font-size: 15px !important;
+    width: 15px !important;
+    height: 15px !important;
+  }
+}
+
+.btn-secondary {
+  background: #fff !important;
+  color: #111827 !important;
+  border: 1px solid #d1d5db !important;
+}
+
+.btn-add-item {
+  background: #1976d2 !important;
+  color: #fff !important;
+  margin-left: auto;
+}
+
+/* ========================= MAIN PANEL ========================= */
+.content-area {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.overview-card {
+  background: #fff;
+  border: 1px solid #dbe3ee;
+  border-radius: 8px;
+  padding: 14px 14px 10px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+/* ========================= CARD TITLE + "CREATING AS" TAG ========================= */
+.card-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.card-title-block h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+/* Highlighted "Creating as" chip, sits in the same line as the heading */
+.creating-as-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  padding: 5px 12px;
+  flex-shrink: 0;
+
+  i {
+    font-size: 14px;
+    color: #1976d2;
+  }
+}
+
+.creating-as-label {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+}
+
+.creating-as-value {
+  font-size: 12px;
+  font-weight: 800;
+  color: #1e40af;
+}
+
+.section-title {
+  font-size: 9px;
+  color: #1565c0;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+/* ========================= FORM GRID ========================= */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 4px;
+}
+
+.form-field {
+  min-width: 0;
+}
+
+.field-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #475569;
+  margin-bottom: 3px;
+}
+
+.req {
+  color: #ef4444;
+}
+
+/* ========================= DATE FIELD WITH CALENDAR ICON ========================= */
+.date-input-wrap {
+  position: relative;
+  height: 28px;
+  border: 1px solid #b8c0cc;
+  border-radius: 4px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &:hover, &:focus-within {
+    border-color: #1976d2;
+    box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.08);
+  }
+}
+
+.date-input {
+  flex: 1;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #111827;
+  cursor: pointer;
+
+  /* Hide the native calendar glyph — we render our own icon on the right
+     so styling stays consistent across browsers. */
+  &::-webkit-calendar-picker-indicator {
+    opacity: 0;
+    position: absolute;
+    right: 0;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+  }
+}
+
+.date-input-icon {
+  position: absolute;
+  right: 8px;
+  font-size: 14px;
+  color: #64748b;
+  pointer-events: none;
+}
+
+/* ========================= MATERIAL INPUTS ========================= */
+::ng-deep .content-area .mat-mdc-form-field {
+  width: 100%;
+  font-size: 12px !important;
+}
+
+::ng-deep .content-area .mat-mdc-text-field-wrapper {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 8px !important;
+  background: #fff !important;
+  border: 1px solid #b8c0cc !important;
+  border-radius: 4px !important;
+}
+
+::ng-deep .content-area .mdc-notched-outline {
+  display: none !important;
+}
+
+::ng-deep .content-area .mat-mdc-form-field-flex {
+  height: 28px !important;
+  min-height: 28px !important;
+  align-items: center !important;
+}
+
+::ng-deep .content-area .mat-mdc-form-field-infix {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+::ng-deep .content-area .mat-mdc-select-trigger {
+  height: 28px !important;
+}
+
+::ng-deep .content-area .mat-mdc-select-value,
+::ng-deep .content-area .mat-mdc-select-value-text,
+::ng-deep .content-area .mat-mdc-input-element {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #111827 !important;
+}
+
+::ng-deep .content-area .mat-mdc-select-arrow-wrapper {
+  transform: none !important;
+}
+
+::ng-deep .content-area .mat-mdc-form-field-subscript-wrapper {
+  display: none !important;
+}
+
+::ng-deep .mat-mdc-option {
+  min-height: 30px !important;
+  font-size: 12px !important;
+}
+
+/* ========================= DETAIL GRID ========================= */
+.table-card {
+  background: #fff;
+  border: 1px solid #dbe3ee;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.th-bar {
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fbff;
+}
+
+.th-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #1a2b4a;
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+/* Header cells and body cells share identical alignment now — Mat ID,
+   Batch No, and Received Qty are centered in both the header and the
+   input cell so values sit directly under their column titles. */
+/* Header cells and body cells share identical alignment now — Mat ID,
+   Batch No, and Received Qty are centered in both the header and the
+   input cell so values sit directly under their column titles. */
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  table-layout: fixed;
+
+  th:nth-child(1), td:nth-child(1) { width: 9%; }
+  th:nth-child(2), td:nth-child(2) { width: 24%; }
+  th:nth-child(3), td:nth-child(3) { width: 14%; }
+  th:nth-child(4), td:nth-child(4) { width: 11%; }
+  th:nth-child(5), td:nth-child(5) { width: 15%; }
+  th:nth-child(6), td:nth-child(6) { width: 12%; }
+  th:nth-child(7), td:nth-child(7) { width: 8%; }
+  th:nth-child(8), td:nth-child(8) { width: 7%; }
+
+  th {
+    padding: 8px 10px;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    color: #1e293b;
+    background: #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
+    box-sizing: border-box;
+
+    &.text-center { text-align: center; }
+  }
+
+  td {
+    padding: 0 10px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+    height: 36px;
+    box-sizing: border-box;
+  }
+
+  .idx-cell {
+    padding: 0 10px;
+    color: #94a3b8;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .num-col { text-align: center; }
+
+  .action-col {
+    text-align: center;
+    padding: 0 10px;
+  }
+}
+
+.tbl-form-input {
+  width: 100%;
+  height: 36px;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 0;
+  font-size: 11px;
+  color: #1e293b;
+  outline: none;
+  box-sizing: border-box;
+  text-align: left;
+
+  &:focus {
+    background: #ffffff !important;
+    border-color: #1976d2 !important;
+  }
+
+  &.text-bold { font-weight: 700; color: #1976d2; }
+  &.text-mono { font-family: 'Courier New', monospace; font-size: 10px; font-weight: 700; }
+  &.text-center { text-align: center; }
+  &.text-right { text-align: right; }
+  &.text-qty { font-weight: 700; color: #166534; }
+}
+
+.actbtn-delete {
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  border: 1px solid #fecaca;
+  background: #fff;
+  color: #ef4444;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background: #fef2f2;
+    border-color: #fca5a5;
+  }
+
+  i {
+    font-size: 14px !important;
+  }
+}
+
+.details-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 10px;
+  color: #92400e;
+  background: #fffbeb;
+  border-top: 1px solid #fde68a;
+
+  i { font-size: 13px; }
+}
+
+/* ========================= ACTIONS ========================= */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+.form-actions button {
+  height: 28px !important;
+  min-height: 28px !important;
+  border-radius: 4px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  padding: 0 11px !important;
+  line-height: 28px !important;
+  box-shadow: none !important;
+
+  mat-icon {
+    font-size: 15px !important;
+    width: 15px !important;
+    height: 15px !important;
+    margin-right: 4px;
+  }
+
+  mat-progress-spinner {
+    margin-right: 4px;
+  }
+}
+
+.btn-cancel {
+  background: #fff !important;
+  color: #111827 !important;
+  border: 1px solid #d1d5db !important;
+}
+
+.btn-save {
+  background: #1976d2 !important;
+  color: #fff !important;
+}
+
+.btn-save:disabled {
+  background: #e5e7eb !important;
+  color: #9ca3af !important;
+}
+
+/* ========================= RESPONSIVE ========================= */
+@media (max-width: 1200px) {
+  .form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .card-top-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.mode-manual-tag {
+  background: #fef3c7 !important;
+  border-color: #fde68a !important;
+
+  i {
+    color: #b45309 !important;
+  }
+
+  .creating-as-value {
+    color: #92400e !important;
+  }
+}
+.cat-cell { text-align: center; }
+
+.cat-chip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1e3a8a;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.cat-empty { color: #cbd5e1; }

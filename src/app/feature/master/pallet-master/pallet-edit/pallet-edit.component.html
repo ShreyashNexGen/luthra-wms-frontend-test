@@ -1,0 +1,178 @@
+<div class="page-shell">
+
+  <!-- Header -->
+  <div class="page-header-wrap">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="breadcrumb-bar">
+          <div class="breadcrumb-pill" (click)="goBack()">
+            <mat-icon>home</mat-icon><span>Home</span>
+          </div>
+          <span class="breadcrumb-sep">›</span>
+          <div class="breadcrumb-pill" (click)="goBack()"><span>Pallets</span></div>
+          <span class="breadcrumb-sep">›</span>
+          <div class="breadcrumb-pill active">
+            <span>{{ isEditMode ? 'Edit' : 'Add' }}</span>
+          </div>
+          <ng-container *ngIf="isEditMode">
+            <span class="breadcrumb-sep">›</span>
+            <span class="loc-tag">{{ pallet?.palletCode || ('ID #' + palletId) }}</span>
+          </ng-container>
+        </div>
+      </div>
+      <div class="page-header-right">
+        <button mat-raised-button class="btn-top btn-secondary" (click)="goBack()">
+          <mat-icon>arrow_back</mat-icon> Back
+        </button>
+        <button mat-raised-button class="btn-top btn-save" [disabled]="!canSave" (click)="onSave()">
+          <mat-icon>{{ isSaving ? 'hourglass_top' : 'save' }}</mat-icon>
+          {{ isSaving ? 'Saving…' : (isEditMode ? 'Save Changes' : 'Create Pallet') }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-wrap" *ngIf="isLoading">
+    <mat-spinner diameter="36"></mat-spinner>
+  </div>
+
+  <div *ngIf="!isLoading" class="content-area">
+
+    <!-- Read-only Overview (edit mode only) -->
+    <div class="overview-card" *ngIf="isEditMode && pallet">
+      <div class="card-top-row">
+        <div class="card-title-block"><h2>Pallet details</h2></div>
+        <mat-chip-set>
+          <mat-chip class="chip-primary">{{ pallet.palletCode }}</mat-chip>
+        </mat-chip-set>
+      </div>
+      <div class="readonly-grid">
+        <div class="ro-item">
+          <span class="ro-label"><mat-icon class="ro-icon">tag</mat-icon>ID</span>
+          <span class="ro-value">{{ pallet.id }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label"><mat-icon class="ro-icon">qr_code</mat-icon>Pallet code</span>
+          <code class="ro-code">{{ pallet.palletCode }}</code>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label"><mat-icon class="ro-icon">category</mat-icon>Type</span>
+          <span class="ro-value">{{ pallet.palletType }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label"><mat-icon class="ro-icon">schedule</mat-icon>Created</span>
+          <span class="ro-value">{{ pallet.createdOn | date:'dd MMM yyyy' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Editable Fields -->
+    <div class="edit-card" [class.edit-card-add]="!isEditMode">
+      <div class="card-top-row">
+        <div class="card-title-block">
+          <h2>{{ isEditMode ? 'Edit fields' : 'Pallet information' }}</h2>
+        </div>
+      </div>
+
+      <div class="edit-grid">
+
+        <!-- Pallet Code (add mode only) -->
+        <div class="field-wrap" *ngIf="!isEditMode">
+          <label class="field-label">
+            <mat-icon class="lbl-icon">qr_code</mat-icon>Pallet code
+            <span class="required">*</span>
+          </label>
+          <mat-form-field appearance="outline">
+            <input matInput [(ngModel)]="form.palletCode" placeholder="e.g. PLT-0001" />
+          </mat-form-field>
+        </div>
+
+        <!-- Pallet Type -->
+        <div class="field-wrap" [class.field-changed]="isEditMode && isFieldChanged('palletType')">
+          <label class="field-label">
+            <mat-icon class="lbl-icon">category</mat-icon>Pallet type
+            <span class="required">*</span>
+          </label>
+          <mat-form-field appearance="outline">
+            <mat-select [(ngModel)]="form.palletType">
+              <mat-option *ngFor="let t of palletTypeOptions" [value]="t.value">{{ t.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Status -->
+        <div class="field-wrap" [class.field-changed]="isEditMode && isFieldChanged('palletStatus')">
+          <label class="field-label">
+            <mat-icon class="lbl-icon">circle</mat-icon>Status
+          </label>
+          <mat-form-field appearance="outline">
+            <mat-select [(ngModel)]="form.palletStatus">
+              <mat-option *ngFor="let s of palletStatusOptions" [value]="s.value">{{ s.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Current Location ID -->
+        <div class="field-wrap" [class.field-changed]="isEditMode && isFieldChanged('currentLocationId')">
+          <label class="field-label">
+            <mat-icon class="lbl-icon">location_on</mat-icon>Current location ID
+          </label>
+          <mat-form-field appearance="outline">
+            <input matInput type="number" min="0" [(ngModel)]="form.currentLocationId" placeholder="0 = none" />
+          </mat-form-field>
+        </div>
+
+        <!-- Current Weight -->
+        <div class="field-wrap" [class.field-changed]="isEditMode && isFieldChanged('currentWeight')">
+          <label class="field-label">
+            <mat-icon class="lbl-icon">monitor_weight</mat-icon>Current weight (kg)
+          </label>
+          <mat-form-field appearance="outline">
+            <input matInput type="number" min="0" step="0.01" [(ngModel)]="form.currentWeight" placeholder="0.00" />
+          </mat-form-field>
+        </div>
+
+        <!-- Max Weight -->
+        <div class="field-wrap" [class.field-changed]="isEditMode && isFieldChanged('maxWeight')">
+          <label class="field-label">
+            <mat-icon class="lbl-icon">fitness_center</mat-icon>Max weight (kg)
+            <span class="required">*</span>
+          </label>
+          <mat-form-field appearance="outline">
+            <input matInput type="number" min="0" step="0.01" [(ngModel)]="form.maxWeight" placeholder="e.g. 1000.00" />
+          </mat-form-field>
+        </div>
+
+      </div>
+
+      <!-- Weight utilisation bar -->
+      <div class="weight-preview"
+           *ngIf="isEditMode && form.maxWeight && form.currentWeight !== undefined && form.currentWeight !== null">
+        <span class="wp-label">Weight utilisation</span>
+        <div class="wp-bar-bg">
+          <div class="wp-bar-fill"
+               [style.width.%]="getWeightPct()"
+               [ngClass]="getWeightBarClass()">
+          </div>
+        </div>
+        <span class="wp-pct" [ngClass]="getWeightBarClass()">
+          {{ getWeightPct() | number:'1.1-1' }}%
+        </span>
+      </div>
+
+    </div>
+
+    <!-- Bottom actions -->
+    <div class="bottom-action-bar">
+      <button mat-raised-button class="btn-secondary" (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon> Back
+      </button>
+      <button mat-raised-button class="btn-save" [disabled]="!canSave" (click)="onSave()">
+        <mat-icon>{{ isSaving ? 'hourglass_top' : 'save' }}</mat-icon>
+        {{ isSaving ? 'Saving…' : (isEditMode ? 'Save Changes' : 'Create Pallet') }}
+      </button>
+    </div>
+
+  </div>
+</div>

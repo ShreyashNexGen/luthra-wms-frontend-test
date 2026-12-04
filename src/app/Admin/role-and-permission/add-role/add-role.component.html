@@ -1,0 +1,117 @@
+<h2>Add Role</h2>
+<mat-card class="roleContainer">
+  @if (fetchDataCount != 0) {
+    <div>
+      <div class="sub_breadcrumb">Role Description</div>
+      <div>
+        <form [formGroup]="myForm">
+          <div class="type-roleName form-container-1">
+            <mat-form-field appearance="outline" class="type">
+              <mat-label>Type:</mat-label>
+              <mat-select formControlName="type">
+                @for (opt of select; track opt) {
+                  <mat-option
+                    [value]="opt"
+                    (click)="handleChange()"
+                    >
+                    {{ opt }}
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="role-name">
+              <mat-label>Role</mat-label>
+              <input
+                matInput
+                placeholder="Enter the role name"
+                formControlName="name"
+                />
+            </mat-form-field>
+          </div>
+          <div style="display: flex">
+            <table>
+              @for (topping of data.activityGroup; track topping; let i = $index) {
+                <tr
+                  class="table"
+                  (click)="selectActiveGroup(i, topping.id)"
+                  >
+                  <td
+                    class="tablerow"
+                    [class]="activeTracker[i] == true ? 'make-it-golden' : ''"
+                [ngClass]="{
+                  'selected-indicator': giveMeColor(topping.name) === 'selected'
+                }"
+                    >
+                    {{ topping.name }}
+                  </td>
+                </tr>
+              }
+            </table>
+            <div class="permission">
+              <h1 class="permissionHeading">
+                {{ this.activeClass || "Permission" }}
+              </h1>
+              <div class="selection-list">
+                <div class="types-show sticky-container">
+                  @for (
+                    type of [
+                    'Create',
+                    'Read',
+                    'Update',
+                    'Delete',
+                    'Manage'
+                    ]; track
+                    type; let i = $index) {
+                    <div
+                  [ngClass]="{
+                    'conditional-background-color':
+                      this.currentSelected === type,
+                    onHoverClass: true
+                  }"
+                  [style.borderRight]="
+                    type === 'Manage' ? '1px solid #83c3f7' : null
+                  "
+                      (click)="handleChangeFromDiv(type)"
+                      >
+                      {{ type }}
+                    </div>
+                  }
+                </div>
+                <div class="selection-list-matty">
+                  <mat-selection-list #list1>
+                    @for (data of dataToDisplay; track data) {
+                      <mat-list-option
+                        [value]="data"
+                        [selected]="handleSelectionStatus(data)"
+                    [disabled]="
+                      (!isSelectionAllowed(data) ||
+                      this.myForm.value.type != this.currentSelected ||
+                      (this.myForm.value.type === '' && this.currentSelected)) && this.myForm.value.type !== 'Manage'
+                    "
+                        (click)="handleSelect(data, $event)"
+                        >
+                        {{ data.displayName }}
+                      </mat-list-option>
+                    }
+                  </mat-selection-list>
+                </div>
+              </div>
+              <button mat-raised-button (click)="addRole()" color="primary">
+                Add Role
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+  @if (fetchDataCount == 0) {
+    <div>
+      <div class="ghost-loader">
+        <div class="loader-item"></div>
+        <div class="loader-item"></div>
+        <div class="loader-item"></div>
+      </div>
+    </div>
+  }
+</mat-card>

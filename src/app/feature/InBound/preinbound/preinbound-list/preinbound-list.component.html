@@ -1,0 +1,350 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+<div class="page-shell">
+
+  <div class="page-header-wrap">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="breadcrumb-bar">
+          <div class="breadcrumb-pill" (click)="router.navigate(['/dashboard'])">
+            <mat-icon>home</mat-icon><span>Home</span>
+          </div>
+          <span class="breadcrumb-sep">›</span>
+          <div class="breadcrumb-pill" style="cursor: default;">
+            <span>Inbound</span>
+          </div>
+          <span class="breadcrumb-sep">›</span>
+          <div class="breadcrumb-pill active">
+            <span>Preinbound</span>
+          </div>
+        </div>
+      </div>
+      <div class="page-header-right">
+        <button class="btn-top btn-add" (click)="openAddPage()" *ngIf="activeStep === 0">
+          <i class="ti ti-plus"></i> New Order
+        </button>
+        <button class="btn-top btn-download" (click)="downloadCSV()">
+          <i class="ti ti-download"></i> Export
+        </button>
+        <button class="btn-top btn-filter" (click)="toggleFilters()">
+          <i class="ti ti-filter"></i>
+          {{ showFilters ? 'Hide Filters' : 'Show Filters' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- Stat cards removed — each step's icon now lives inline in the pipeline widget below -->
+    <div class="pipeline-card">
+      <div class="pipe-row">
+        <ng-container *ngFor="let step of pipelineSteps; let i = index">
+  <div class="pstep"
+     [class.active]="i === activeStep"
+     [style.--step-color]="step.color"
+     [matTooltip]="step.name + ' — ' + step.desc"
+     matTooltipPosition="above"
+     matTooltipClass="pstep-tooltip"
+     (click)="setStep(i)">
+    <div class="pstep-top">
+      <div class="pline"
+           [style.visibility]="i === 0 ? 'hidden' : 'visible'"
+           [style.background]="i <= activeStep ? pipelineSteps[i-1]?.color : '#e2e8f0'">
+      </div>
+      <div class="pdot"
+           [style.background]="i < activeStep ? step.color : '#fff'"
+           [style.border-color]="i <= activeStep ? step.color : '#e2e8f0'"
+           [style.color]="i < activeStep ? '#fff' : (i === activeStep ? step.color : '#94a3b8')">
+        <i *ngIf="i < activeStep" class="ti ti-check" style="font-size:14px;"></i>
+        <span *ngIf="i >= activeStep">{{ i + 1 }}</span>
+      </div>
+      <div class="pline"
+           [style.visibility]="i === pipelineSteps.length - 1 ? 'hidden' : 'visible'"
+           [style.background]="i < activeStep ? step.color : '#e2e8f0'">
+      </div>
+    </div>
+
+    <div class="pstep-meta-wrap">
+      <div class="pstep-name-row">
+        <div class="pstep-icon-box"
+             [style.background]="i <= activeStep ? step.color : '#f1f5f9'"
+             [style.color]="i <= activeStep ? '#fff' : '#94a3b8'">
+          <i class="ti {{ step.icon }}"></i>
+        </div>
+        <div class="pstep-name"
+             [style.color]="i <= activeStep ? step.color : '#64748b'"
+             [style.font-weight]="i === activeStep ? '800' : '700'">
+          {{ step.name }}
+        </div>
+      </div>
+      <div class="pstep-cnt"
+           [style.color]="i === activeStep ? step.color : '#94a3b8'"
+           [style.font-weight]="i === activeStep ? '700' : '400'">
+        {{ step.countLabel }}
+      </div>
+    </div>
+  </div>
+</ng-container>
+      </div>
+    </div>
+
+<!-- Filter Bar -->
+<div class="filter-bar" *ngIf="showFilters" [@filterSlide]>
+  <div class="filter-field">
+    <label class="filter-label">Search</label>
+    <input type="text" [placeholder]="activeStep < 3 ? 'Search Inbound Delivery, Material Doc, Voucher...' : 'Search pallet ID, code, location...'" [(ngModel)]="filters.search" />
+  </div>
+
+  <!-- DROPDOWN WITH CHECKBOX SELECTION (Steps 0/1/2) -->
+  <div class="filter-field" *ngIf="activeStep < 3">
+    <label class="filter-label">Status</label>
+    <div class="custom-dropdown-container" #statusDropdownRef>
+      <button class="dropdown-trigger-btn" (click)="toggleStatusDropdown()" type="button">
+        <span>{{ statusDropdownLabel }}</span>
+        <i class="ti" [ngClass]="isStatusDropdownOpen ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+      </button>
+
+      <div class="dropdown-overlay" *ngIf="isStatusDropdownOpen">
+        <div class="dropdown-header">Filter by Status</div>
+        <div class="dropdown-menu-list">
+          <label *ngFor="let s of statusOptions" class="dropdown-item-chk">
+            <input
+              type="checkbox"
+              [checked]="isStatusSelected(s.value)"
+              (change)="onStatusChange(s.value, $any($event.target).checked)" />
+            <span>{{ s.label }}</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Document Type Filter (Steps 0/1/2 — preinbound_details-driven) -->
+  <div class="filter-field" *ngIf="activeStep < 3">
+    <label class="filter-label">Type</label>
+    <select [(ngModel)]="filters.type">
+      <option value="">All types</option>
+      <option *ngFor="let t of typeOptions" [value]="t.value">{{ t.label }}</option>
+    </select>
+  </div>
+
+  <!-- Entry Mode Filter (Steps 0/1/2) -->
+  <div class="filter-field" *ngIf="activeStep < 3">
+    <label class="filter-label">Entry Mode</label>
+    <select [(ngModel)]="filters.entry">
+      <option value="">All entries</option>
+      <option *ngFor="let e of entryOptions" [value]="e.value">{{ e.label }}</option>
+    </select>
+  </div>
+
+  <!-- Storage Location Filter (Steps 3/4) -->
+  <div class="filter-field" *ngIf="activeStep >= 3">
+    <label class="filter-label">Storage Location</label>
+    <input type="text" placeholder="Search storage location..." [(ngModel)]="filters.storageLocation" />
+  </div>
+
+  <div class="filter-field">
+    <label class="filter-label">{{ activeStep < 3 ? 'Order Date' : 'Execution Date' }}</label>
+    <input type="date" [(ngModel)]="filters.orderDate" />
+  </div>
+
+  <button class="fbtn fbtn-search" (click)="onSearch()">
+    <i class="ti ti-search" style="font-size:13px;"></i> Search
+  </button>
+  <button class="fbtn fbtn-reset" (click)="clearFilters()">
+    <i class="ti ti-refresh" style="font-size:13px;"></i> Reset
+  </button>
+</div>
+
+    <div class="table-card">
+      <div class="th-bar">
+        <div>
+          <div class="th-title" [style.color]="pipelineSteps[activeStep].color">
+            {{ pipelineSteps[activeStep].name }} Operations Dashboard
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:14px;">
+          <button *ngIf="activeStep === 2 || activeStep === 3"
+                  class="btn-top"
+                  style="background:#2563eb; color:#fff; height:24px; font-size:10px; border-radius:4px; padding:0 10px;"
+                  (click)="router.navigate(['/inbound/initiate-putaway'])">
+            <i class="ti ti-scan" style="font-size:12px;"></i> Initiate Putaway Orders
+          </button>
+
+          <div class="show-row">
+            Show
+            <select [(ngModel)]="pageSize" (change)="onPageSizeChange()">
+              <option [value]="10">10</option>
+              <option [value]="25">25</option>
+              <option [value]="50">50</option>
+              <option [value]="100">100</option>
+            </select>
+            rows
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>{{ activeStep < 3 ? 'Preinbound ID' : 'Inbound ID' }}</th>
+              <th>{{ activeStep < 3 ? 'Delivery' : 'Pallet ID' }}</th>
+              <th *ngIf="activeStep >= 3">Storage Location</th>
+              <th *ngIf="activeStep < 3">Material Doc</th>
+              <th>Document Type</th>
+              <th *ngIf="activeStep < 3">Entry Mode</th>
+              <th>Execution Status</th>
+              <th>{{ activeStep < 2 ? 'Received Qty' : (activeStep === 2 ? 'Remaining Qty' : 'Vouchers Mixed') }}</th>
+              <th>Queue State</th>
+              <th>Created By</th>
+              <th>{{ activeStep < 3 ? 'Order Date' : 'Execution Date' }}</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="isLoading">
+              <td [attr.colspan]="activeStep < 3 ? 11 : 10" class="no-data-cell">
+                <mat-progress-spinner mode="indeterminate" diameter="32"></mat-progress-spinner>
+              </td>
+            </tr>
+
+            <tr *ngIf="!isLoading && dataSource.data.length === 0">
+              <td [attr.colspan]="activeStep < 3 ? 11 : 10" class="no-data-cell">
+                <i class="ti ti-inbox" style="font-size:28px; display:block; margin:0 auto 8px;"></i>
+                No explicit tracking lines mapped into this workstation view.
+              </td>
+            </tr>
+
+            <tr *ngFor="let row of dataSource.data">
+
+              <td>
+                <span class="id-cell" (click)="navigateToOverview(row)">
+                  {{ activeStep < 3 ? row.preinboundId : row.inboundId }}
+                </span>
+              </td>
+
+              <td>
+                <span class="voucher-chip" [style.background]="activeStep >= 3 ? '#f1f5f9' : '#eff6ff'" (click)="navigateToOverview(row)">
+                  <i *ngIf="activeStep >= 3" class="ti ti-box" style="margin-right:4px; font-size:12px; vertical-align:middle;"></i>
+                  {{ activeStep < 3 ? (row.inboundDelivery || row.voucherNo) : (row.palletCode || row.palletId) }}
+                </span>
+              </td>
+
+              <td *ngIf="activeStep < 3">
+                <span class="pb-chip" (click)="navigateToOverview(row)">{{ row.materialDocument || row.pbNo || '—' }}</span>
+              </td>
+
+              <td *ngIf="activeStep >= 3">
+                <code class="loc-code">{{ row.storageLocation || '—' }}</code>
+              </td>
+
+              <td>
+                <span class="bdg" [ngClass]="getTypeClass(activeStep < 3 ? row.type : (row.aggregatedTypes || 'MIXED'))">
+                  {{ activeStep < 3 ? row.type : (row.aggregatedTypes || 'MIXED') }}
+                </span>
+              </td>
+              <td *ngIf="activeStep < 3">
+                 <span class="bdg" [ngClass]="getEntryClass(row.entry)">
+                  <i class="ti" [ngClass]="row.entry === 'System_Gen' ? 'ti-cpu' : 'ti-hand-click'" style="font-size: 11px;"></i>
+                  {{ row.entry === 'System_Gen' ? 'System Gen' : 'Manual' }}
+                  </span>
+               </td>
+
+              <td>
+                <span class="bdg" [ngClass]="getStatusClass(row.status)">
+                  <span class="bdot"></span>{{ row.status }}
+                </span>
+              </td>
+
+              <td style="text-align:center;">
+                <span *ngIf="activeStep < 3" class="qty-badge" style="padding:4px 10px; border-radius:4px; font-weight:700; font-size:11px;">
+                  {{ activeStep < 2 ? (row.receivedQuantity ?? 0) : (row.remainingQuantity ?? 0) }}
+                </span>
+                <span *ngIf="activeStep >= 3" class="qty-badge" style="padding:4px 10px; border-radius:4px; font-weight:700; font-size:11px; background:#f0fdf4; color:#166534;">
+                  <i class="ti ti-git-branch" style="font-size:12px; margin-right:3px; vertical-align:middle;"></i>
+                  {{ row.uniqueVouchersCount ?? 1 }} Orders
+                </span>
+              </td>
+
+              <td>
+                <span class="bdg" [style.color]="pipelineSteps[activeStep].color">
+                  {{ activeStep === 0 ? 'Source Record'
+                    : activeStep === 1 ? 'Under Inspection'
+                    : activeStep === 2 ? 'Awaiting Allocation'
+                    : activeStep === 3 ? 'Awaiting Finalization'
+                    : 'Finalized' }}
+                </span>
+              </td>
+
+              <td class="meta-txt-cell">{{ row.createdBy }}</td>
+              <td class="meta-txt-cell" style="white-space:nowrap;">
+                {{ (activeStep < 3 ? row.orderDate : row.createdOn) | date:'dd MMM yyyy' }}
+              </td>
+
+              <td>
+                <div class="act-cell">
+                  <button *ngIf="activeStep === 0 && row.currentStep === InboundStep.PREINBOUND"
+                          class="actbtn"
+                          style="color:#0d9488 !important; background:#f0fdf4 !important; border-color:#99f6e4 !important;"
+                          matTooltip="Send to Quality Check"
+                          (click)="sendToQualityCheck(row)">
+                    <i class="ti ti-player-play" style="font-size:14px;"></i>
+                  </button>
+
+                  <button *ngIf="activeStep === 1 && row.currentStep === InboundStep.QUALITY_CHECK"
+                          class="actbtn"
+                          style="color:#d97706 !important; background:#fffbeb !important; border-color:#fde68a !important;"
+                          matTooltip="Open Quality Check"
+                          (click)="openQualityCheckPage(row)">
+                    <i class="ti ti-clipboard-check" style="font-size:14px;"></i>
+                  </button>
+
+                  <button *ngIf="activeStep === 3 && row.status === 'Submitted'"
+                          class="actbtn"
+                          style="color:#6d28d9 !important; background:#f5f3ff !important; border-color:#ddd6fe !important;"
+                          matTooltip="Finalize Container Putaway → Move to Summary tab"
+                          (click)="finalizePalletRunRow(row)">
+                    <i class="ti ti-circle-check" style="font-size:14px;"></i>
+                  </button>
+
+                  <button *ngIf="activeStep === 4" class="actbtn actbtn-blue"
+                          [matTooltip]="activeStep < 3 ? 'Voucher Overview' : 'Pallet Inventory Blueprint'"
+                          (click)="navigateToOverview(row)">
+                    <i class="ti ti-eye" style="font-size:14px;"></i>
+                  </button>
+
+                  <button *ngIf="activeStep < 3" class="actbtn" matTooltip="Edit" (click)="openEditPage(row)">
+                    <i class="ti ti-edit" style="font-size:14px;"></i>
+                  </button>
+
+                  <button *ngIf="activeStep === 3" class="actbtn" matTooltip="Edit Putaway" (click)="openPutawayEditPage(row)">
+                    <i class="ti ti-edit" style="font-size:14px;"></i>
+                  </button>
+
+                  <button *ngIf="activeStep < 3" class="actbtn actbtn-red" matTooltip="Delete" (click)="deleteRecord(row)">
+                    <i class="ti ti-trash" style="font-size:14px;"></i>
+                  </button>
+
+                  <button *ngIf="activeStep === 3" class="actbtn actbtn-red" matTooltip="Delete Putaway" (click)="deletePutaway(row)">
+                    <i class="ti ti-trash" style="font-size:14px;"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <app-pagination
+        [currentPage]="currentPage"
+        [lastPage]="totalPages"
+        [message]="message"
+        (pageChanged)="goToPage($event)">
+      </app-pagination>
+    </div>
+
+  </div>
+</div>

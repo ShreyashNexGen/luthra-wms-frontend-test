@@ -1,0 +1,217 @@
+// Custom Theming for Angular Material
+// For more information: https://material.angular.io/guide/theming
+@use "@angular/material" as mat;
+
+@include mat.elevation-classes();
+@include mat.app-background();
+
+$angularProject-primary: mat.m2-define-palette(mat.$m2-indigo-palette);
+$angularProject-accent: mat.m2-define-palette(mat.$m2-pink-palette, A200, A100, A400);
+
+// The warn palette is optional (defaults to red).
+$angularProject-warn: mat.m2-define-palette(mat.$m2-red-palette);
+
+$angularProject-theme: mat.m2-define-light-theme(
+  (
+    color: (
+      primary: $angularProject-primary,
+      accent: $angularProject-accent,
+      warn: $angularProject-warn,
+    ),
+  )
+);
+
+@include mat.all-component-themes($angularProject-theme);
+
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap");
+@import "@angular/cdk/overlay-prebuilt.css";
+@import "@angular/material/prebuilt-themes/indigo-pink.css";
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  position: relative;
+  font-family: "Roboto", sans-serif;
+  .mat-grid-tile-content {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    position: absolute;
+    display: block;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    font-size: 11px !important;
+  }
+  .mat-mdc-table .mdc-data-table__row {
+    height: 0px;
+  }
+}
+
+button:focus {
+  outline: 1px dotted;
+  outline: 5px auto -webkit-focus-ring-color;
+}
+
+.button { 
+    background-color: #4b4baf !important;
+    color: white !important;
+    border: none !important;
+    padding: 0.5rem 1rem !important;
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: background-color 0.3s ease !important;
+
+    &:hover {
+        background-color: #5f5fd8 !important;
+    }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 0.5rem;
+  background-color: #fff;
+  margin: 1.25rem 0 1.25rem 0;
+  box-shadow: 0 0.25rem 0.5rem #e6edef;
+
+  .card-head {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #edf1f7;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .card-body {
+    padding: 1rem 1.5rem;
+  }
+}
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  transform: scale(1);
+  transform-origin: 0 0;
+}
+
+@media only screen and (max-width: 600px) {
+  body {
+    margin: 0;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    transform: scale(0.5);
+    transform-origin: 0 0;
+  }
+}
+
+@media only screen and (min-width: 600px) {
+  body {
+    margin: 0;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    // transform: scale(.5);
+    transform: scale(1);
+    transform-origin: 0 0;
+  }
+}
+
+@media only screen and (min-width: 768px) {
+  body {
+    margin: 0;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    // transform: scale(.6);
+    transform: scale(1);
+    transform-origin: 0 0;
+  }
+}
+.swal2-container {
+  height: 100vh !important;
+}
+
+@media only screen and (min-width: 992px) {
+  body {
+    margin: 0;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    // transform: scale(.75);
+    transform: scale(1);
+    transform-origin: 0 0;
+  }
+}
+
+@media only screen and (min-width: 1200px) {
+  body {
+    margin: 0;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    transform: scale(1);
+
+    transform-origin: 0 0;
+  }
+}
+
+.add-dialog,
+.edit-dialog {
+
+  .mat-mdc-form-field {
+    font-size: 10px;
+    width: 100%;
+  }
+
+  .mat-mdc-text-field-wrapper {
+    height: 40px !important;
+    background: #fafafa !important;
+  }
+
+  .mat-mdc-form-field-flex {
+    margin-top: -7px !important;
+  }
+
+  .mat-mdc-form-field .mat-mdc-floating-label.mdc-floating-label {
+    padding-bottom: 1.3125rem !important;
+    font-size: 10px !important;   /* ← ADD THIS */
+  }
+
+  .mat-mdc-input-element,
+  .mat-mdc-select-value-text,
+  .mat-mdc-select-min-line {
+    font-size: 10px !important;
+  }
+
+  /* ── These two are the main fix for label/placeholder size ── */
+  .mdc-floating-label,
+  .mdc-text-field__input::placeholder {
+    font-size: 10px !important;
+  }
+
+  .mat-mdc-form-field-hint-wrapper,
+  .mat-mdc-form-field-error-wrapper {
+    padding: 0 2px !important;
+    font-size: 10px !important;   /* ← ADD THIS for hint/error text */
+  }
+
+  .mat-mdc-form-field-subscript-wrapper {
+    height: 16px !important;
+  }
+}
+/* styles.css */
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+app-root {
+  min-height: 100%;
+  display: block;
+}

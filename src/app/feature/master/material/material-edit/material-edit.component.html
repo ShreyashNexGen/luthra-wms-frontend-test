@@ -1,0 +1,334 @@
+<div class="page-shell">
+
+  <!-- Header -->
+  <div class="page-header-wrap">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="breadcrumb-bar">
+          <div class="breadcrumb-pill" (click)="onCancel()">
+            <mat-icon>home</mat-icon><span>Home</span>
+          </div>
+          <span class="breadcrumb-sep">›</span>
+          <div class="breadcrumb-pill" (click)="onCancel()"><span>Material</span></div>
+          <span class="breadcrumb-sep">›</span>
+          <div class="breadcrumb-pill active"><span>Edit</span></div>
+          <ng-container *ngIf="!loading">
+            <span class="breadcrumb-sep">›</span>
+            <span class="loc-tag">{{ original?.matNo || ('MAT-' + matId) }}</span>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-wrap" *ngIf="loading">
+    <mat-spinner diameter="36"></mat-spinner>
+  </div>
+
+  <div class="content-area" *ngIf="!loading">
+
+    <!-- Connected Read-only Grid Overview -->
+    <div class="overview-card" *ngIf="original">
+      <div class="card-top-row">
+        <div class="card-title-block">
+          <h2>Material Details</h2>
+        </div>
+       <div class="page-header-right">
+        <span class="info-tag">
+          <mat-icon>person</mat-icon>
+          Created by <strong>{{ createdByName || 'System' }}</strong>
+        </span>
+        <span class="info-tag info-tag-accent">
+          <mat-icon>manage_accounts</mat-icon>
+          Editing as <strong>{{ currentUserName || 'Admin' }}</strong>
+        </span>
+
+      </div>
+      </div>
+
+      <div class="readonly-grid">
+        <div class="ro-item">
+          <span class="ro-label"><mat-icon class="ro-icon">tag</mat-icon>Mat ID</span>
+          <span class="ro-value">{{ matId }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label"><mat-icon class="ro-icon">local_shipping</mat-icon>Plant</span>
+          <code class="ro-code">{{ original?.plant || '—' }}</code>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label"><mat-icon class="ro-icon">category</mat-icon>Mat Type</span>
+          <span class="ro-value">{{ original?.matType || '—' }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label"><mat-icon class="ro-icon">straighten</mat-icon>UOM</span>
+          <span class="ro-value">{{ original?.uom || '—' }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label"><mat-icon class="ro-icon">category</mat-icon>Mat Category</span>
+          <span class="ro-value">
+            <span class="cat-chip" *ngIf="original?.matCategory" [ngClass]="'chip-' + original!.matCategory!.toString().toLowerCase()">
+              {{ categoryLabel(original?.matCategory) }}
+            </span>
+            <ng-container *ngIf="!original?.matCategory">—</ng-container>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Form Card -->
+    <div class="edit-card">
+      <div class="card-top-row">
+        <div class="card-title-block">
+          <h2>Edit Fields</h2>
+        </div>
+      </div>
+
+      <form [formGroup]="form">
+
+        <!-- All fields, unified — no required/additional split -->
+        <div class="edit-grid four-col">
+
+          <div class="field-wrap" [class.field-changed]="isChanged('plant')">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">local_shipping</mat-icon>Plant
+              <mat-icon class="star-icon" matTooltip="Important field">star</mat-icon>
+              <span class="changed-tag" *ngIf="isChanged('plant')"><mat-icon>edit</mat-icon>Changed</span>
+            </label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="plant" maxlength="20" />
+            </mat-form-field>
+            <div *ngIf="form.get('plant')?.invalid && form.get('plant')?.touched">
+              <span class="field-error" *ngIf="form.get('plant')?.hasError('required')">Plant is required</span>
+              <span class="field-error" *ngIf="form.get('plant')?.hasError('maxlength')">Maximum 20 characters allowed</span>
+            </div>
+          </div>
+
+          <div class="field-wrap" [class.field-changed]="isChanged('matType')">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">category</mat-icon>Mat Type
+              <mat-icon class="star-icon" matTooltip="Important field">star</mat-icon>
+              <span class="changed-tag" *ngIf="isChanged('matType')"><mat-icon>edit</mat-icon>Changed</span>
+            </label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="matType" maxlength="20" />
+            </mat-form-field>
+            <div *ngIf="form.get('matType')?.invalid && form.get('matType')?.touched">
+              <span class="field-error" *ngIf="form.get('matType')?.hasError('required')">Mat Type is required</span>
+              <span class="field-error" *ngIf="form.get('matType')?.hasError('maxlength')">Maximum 20 characters allowed</span>
+            </div>
+          </div>
+
+          <div class="field-wrap" [class.field-changed]="isChanged('uom')">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">straighten</mat-icon>UOM
+              <mat-icon class="star-icon" matTooltip="Important field">star</mat-icon>
+              <span class="changed-tag" *ngIf="isChanged('uom')"><mat-icon>edit</mat-icon>Changed</span>
+            </label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="uom" maxlength="10" />
+            </mat-form-field>
+            <div *ngIf="form.get('uom')?.invalid && form.get('uom')?.touched">
+              <span class="field-error" *ngIf="form.get('uom')?.hasError('required')">UOM is required</span>
+              <span class="field-error" *ngIf="form.get('uom')?.hasError('maxlength')">Maximum 10 characters allowed</span>
+            </div>
+          </div>
+
+          <div class="field-wrap" [class.field-changed]="isChanged('matNo')">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">tag</mat-icon>Mat No
+              <span class="changed-tag" *ngIf="isChanged('matNo')"><mat-icon>edit</mat-icon>Changed</span>
+            </label>
+            <mat-form-field appearance="outline"><input matInput formControlName="matNo" maxlength="30" /></mat-form-field>
+          </div>
+
+          <!-- Mat Category — fixed Solid / Liquid dropdown, not free text -->
+          <div class="field-wrap" [class.field-changed]="isChanged('matCategory')">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">category</mat-icon>Mat Category
+              <mat-icon class="star-icon" matTooltip="Important field">star</mat-icon>
+              <span class="changed-tag" *ngIf="isChanged('matCategory')"><mat-icon>edit</mat-icon>Changed</span>
+            </label>
+            <mat-form-field appearance="outline">
+              <mat-select formControlName="matCategory" placeholder="Select category">
+                <mat-option *ngFor="let c of matCategoryOptions" [value]="c.code">
+                  <span class="cat-opt-dot" [ngClass]="'dot-' + c.code.toLowerCase()"></span>
+                  {{ c.label }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            <div *ngIf="form.get('matCategory')?.invalid && form.get('matCategory')?.touched">
+              <span class="field-error" *ngIf="form.get('matCategory')?.hasError('required')">Mat Category is required</span>
+            </div>
+          </div>
+
+          <div class="field-wrap" [class.field-changed]="isChanged('valuationType')">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">assessment</mat-icon>Valuation Type
+              <span class="changed-tag" *ngIf="isChanged('valuationType')"><mat-icon>edit</mat-icon>Changed</span>
+            </label>
+            <mat-form-field appearance="outline"><input matInput formControlName="valuationType" maxlength="20" /></mat-form-field>
+          </div>
+
+          <div class="field-wrap" [class.field-changed]="isChanged('matGroup')">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">group_work</mat-icon>Mat Group
+              <span class="changed-tag" *ngIf="isChanged('matGroup')"><mat-icon>edit</mat-icon>Changed</span>
+            </label>
+            <mat-form-field appearance="outline"><input matInput formControlName="matGroup" maxlength="20" /></mat-form-field>
+          </div>
+
+          <div class="field-wrap" [class.field-changed]="isChanged('purchasingGroup')">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">shopping_cart</mat-icon>Purchasing Group
+              <span class="changed-tag" *ngIf="isChanged('purchasingGroup')"><mat-icon>edit</mat-icon>Changed</span>
+            </label>
+            <mat-form-field appearance="outline"><input matInput formControlName="purchasingGroup" maxlength="20" /></mat-form-field>
+          </div>
+
+          <div class="field-wrap" [class.field-changed]="isChanged('abcIndicator')">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">sort</mat-icon>ABC Indicator
+              <span class="changed-tag" *ngIf="isChanged('abcIndicator')"><mat-icon>edit</mat-icon>Changed</span>
+            </label>
+            <mat-form-field appearance="outline"><input matInput formControlName="abcIndicator" maxlength="5" /></mat-form-field>
+          </div>
+
+          <div class="field-wrap" [class.field-changed]="isChanged('mrpType')">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">inventory_2</mat-icon>MRP Type
+              <span class="changed-tag" *ngIf="isChanged('mrpType')"><mat-icon>edit</mat-icon>Changed</span>
+            </label>
+            <mat-form-field appearance="outline"><input matInput formControlName="mrpType" maxlength="10" /></mat-form-field>
+          </div>
+
+          <div class="field-wrap" [class.field-changed]="isChanged('valuationClass')">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">class</mat-icon>Valuation Class
+              <span class="changed-tag" *ngIf="isChanged('valuationClass')"><mat-icon>edit</mat-icon>Changed</span>
+            </label>
+            <mat-form-field appearance="outline"><input matInput formControlName="valuationClass" maxlength="20" /></mat-form-field>
+          </div>
+
+          <div class="field-wrap" [class.field-changed]="isChanged('priceControl')">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">price_check</mat-icon>Price Control
+              <span class="changed-tag" *ngIf="isChanged('priceControl')"><mat-icon>edit</mat-icon>Changed</span>
+            </label>
+            <mat-form-field appearance="outline"><input matInput formControlName="priceControl" maxlength="5" /></mat-form-field>
+          </div>
+
+          <!-- Unit Rate: currency value, decimals allowed, no negative values -->
+          <div class="field-wrap" [class.field-changed]="isChanged('unitrate')">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">payments</mat-icon>Unit Rate
+              <span class="changed-tag" *ngIf="isChanged('unitrate')"><mat-icon>edit</mat-icon>Changed</span>
+            </label>
+            <mat-form-field appearance="outline">
+              <input matInput type="number"  min="0" formControlName="unitrate" />
+            </mat-form-field>
+            <div *ngIf="form.get('unitrate')?.invalid && form.get('unitrate')?.touched">
+              <span class="field-error" *ngIf="form.get('unitrate')?.hasError('min')">Unit Rate cannot be negative</span>
+            </div>
+          </div>
+
+          <div class="field-wrap" [class.field-changed]="isChanged('currency')">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">currency_exchange</mat-icon>Currency
+              <span class="changed-tag" *ngIf="isChanged('currency')"><mat-icon>edit</mat-icon>Changed</span>
+            </label>
+            <mat-form-field appearance="outline">
+              <mat-select formControlName="currency" placeholder="Select currency">
+                <mat-option value="">— None —</mat-option>
+                <mat-option *ngFor="let c of currencyOptions" [value]="c.code">
+                  {{ c.code }} — {{ c.label }} ({{ c.symbol }})
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <!-- Price Unit: the quantity the Unit Rate is priced per -->
+          <div class="field-wrap" [class.field-changed]="isChanged('priceUnit')">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">payments</mat-icon>Price Unit
+              <span class="changed-tag" *ngIf="isChanged('priceUnit')"><mat-icon>edit</mat-icon>Changed</span>
+            </label>
+            <mat-form-field appearance="outline">
+              <input matInput type="number" min="0" formControlName="priceUnit" />
+            </mat-form-field>
+            <div *ngIf="form.get('priceUnit')?.invalid && form.get('priceUnit')?.touched">
+              <span class="field-error" *ngIf="form.get('priceUnit')?.hasError('min')">Price Unit cannot be negative</span>
+            </div>
+          </div>
+
+        
+          <div class="field-wrap" [class.field-changed]="isChanged('qty')">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">numbers</mat-icon>Qty
+              <span class="changed-tag" *ngIf="isChanged('qty')"><mat-icon>edit</mat-icon>Changed</span>
+            </label>
+            <mat-form-field appearance="outline">
+              <input matInput type="number" step="1" min="0" formControlName="qty" />
+            </mat-form-field>
+            <div *ngIf="form.get('qty')?.invalid && form.get('qty')?.touched">
+              <span class="field-error" *ngIf="form.get('qty')?.hasError('min')">Qty cannot be negative</span>
+              <span class="field-error" *ngIf="form.get('qty')?.hasError('pattern')">Qty must be a whole number</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Description + Status side by side (status no longer takes full width) -->
+        <div class="desc-status-row">
+          <div class="field-wrap desc-wrap" [class.field-changed]="isChanged('desc')">
+            <label class="field-label">
+              <mat-icon class="lbl-icon">description</mat-icon>Description
+              <mat-icon class="star-icon" matTooltip="Important field">star</mat-icon>
+              <span class="changed-tag" *ngIf="isChanged('desc')"><mat-icon>edit</mat-icon>Changed</span>
+            </label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="desc" maxlength="200" placeholder="Min 3, max 200 characters" />
+            </mat-form-field>
+            <div class="field-meta">
+              <span class="char-count">{{ form.get('desc')?.value?.length ?? 0 }} / 200</span>
+            </div>
+            <div *ngIf="form.get('desc')?.invalid && form.get('desc')?.touched">
+              <span class="field-error" *ngIf="form.get('desc')?.hasError('required')">Description is required</span>
+              <span class="field-error" *ngIf="form.get('desc')?.hasError('minlength')">Minimum 3 characters required</span>
+              <span class="field-error" *ngIf="form.get('desc')?.hasError('maxlength')">Maximum 200 characters allowed</span>
+            </div>
+          </div>
+
+          <div class="status-inline-wrap" [class.status-changed]="isChanged('isActive')">
+            <label class="field-label">Status</label>
+            <div class="status-toggle-row">
+              <div class="status-toggle-left">
+                <mat-icon [class.icon-active]="form.get('isActive')?.value" [class.icon-inactive]="!form.get('isActive')?.value">
+                  {{ form.get('isActive')?.value ? 'check_circle' : 'cancel' }}
+                </mat-icon>
+                <span class="status-value" [class.text-active]="form.get('isActive')?.value" [class.text-inactive]="!form.get('isActive')?.value">
+                  {{ form.get('isActive')?.value ? 'Active' : 'Inactive' }}
+                </span>
+              </div>
+              <mat-slide-toggle formControlName="isActive" color="primary"></mat-slide-toggle>
+            </div>
+          </div>
+        </div>
+
+      </form>
+
+      <!-- Bottom Action Bar -->
+      <div class="bottom-action-bar">
+        <button mat-raised-button type="button" class="btn-secondary" (click)="onCancel()">
+          <mat-icon>arrow_back</mat-icon> Cancel
+        </button>
+        <button mat-raised-button type="button" class="btn-save" [disabled]="!canSave || saving" (click)="onSave()">
+          <mat-icon>{{ saving ? 'hourglass_top' : 'save' }}</mat-icon>
+          {{ saving ? 'Updating…' : 'Update' }}
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+</div>

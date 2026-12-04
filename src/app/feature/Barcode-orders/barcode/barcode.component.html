@@ -1,0 +1,402 @@
+<div class="page-shell">
+
+  <!-- Header -->
+  <div class="page-header-wrap">
+    <div class="page-header">
+      <div class="page-header-left">
+
+        <!-- Breadcrumb -->
+        <div class="breadcrumb-bar">
+          <div class="breadcrumb-pill">
+            <mat-icon>home</mat-icon>
+            <span>Home</span>
+          </div>
+
+          <!-- <span class="breadcrumb-sep">›</span> -->
+
+          <!-- <div class="breadcrumb-pill">
+            <span>Orders</span>
+          </div> -->
+
+          <span class="breadcrumb-sep">›</span>
+
+          <div class="breadcrumb-pill active">
+            <span>Barcode</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-header-right">
+        <button
+          mat-flat-button
+          class="btn-top btn-toggle-mode"
+          (click)="toggleSearchMode()"
+        >
+          <mat-icon>{{ searchMode === 'barcode' ? 'inventory_2' : 'qr_code_2' }}</mat-icon>
+          {{ searchMode === 'barcode' ? 'Search for Materials' : 'Search for Barcodes' }}
+        </button>
+
+        <button
+          mat-flat-button
+          class="btn-top btn-add"
+          (click)="openAddDialog()" >
+          <mat-icon>add</mat-icon> Add Barcode
+        </button>
+
+        <button mat-flat-button class="btn-top btn-download" (click)="downloadCSV()">
+          <mat-icon>download</mat-icon> Download
+        </button>
+
+        <button mat-flat-button class="btn-top btn-filter" (click)="toggleFilters()">
+          <mat-icon>filter_list</mat-icon>
+          {{ showFilters ? 'Hide Filters' : 'Show Filters' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Card -->
+  <mat-card class="main-card">
+
+    <!-- Top utility row -->
+    <div class="top-table-bar">
+      <div class="entries-row">
+        <span>Show</span>
+        <select [(ngModel)]="pageSize" (change)="onPageSizeChange()">
+          <option [value]="10">10</option>
+          <option [value]="25">25</option>
+          <option [value]="50">50</option>
+          <option [value]="100">100</option>
+        </select>
+        <span>entries</span>
+      </div>
+
+      <div class="total-records">
+        Total: <strong>{{ totalRecords }}</strong> records
+      </div>
+    </div>
+
+    
+<div class="filter-bar" *ngIf="showFilters">
+<!-- 
+  <div class="sub_breadcrumb">Search Filters</div> -->
+
+  <div class="form-container-1 basic-row">
+
+    <div class="field-item">
+      <mat-form-field appearance="outline">
+  <mat-label>Barcode ID</mat-label>
+  <input 
+    matInput 
+    type="number" 
+    min="1"
+    [(ngModel)]="barcodeFilters.barcodeId" 
+  />
+</mat-form-field>
+    </div>
+
+    <div class="field-item">
+      <mat-form-field appearance="outline">
+        <mat-label>Barcode Name</mat-label>
+        <input matInput [(ngModel)]="barcodeFilters.barcodeName" />
+      </mat-form-field>
+    </div>
+
+    <div class="field-item">
+      <mat-form-field appearance="outline">
+        <mat-label>Material Desc</mat-label>
+        <input matInput [(ngModel)]="barcodeFilters.matDesc" />
+      </mat-form-field>
+    </div>
+
+    <div class="field-item">
+      <mat-form-field appearance="outline">
+        <mat-label>Storage Location</mat-label>
+        <input matInput [(ngModel)]="barcodeFilters.storageLocation" />
+      </mat-form-field>
+    </div>
+
+    <div class="field-item">
+      <mat-form-field appearance="outline">
+        <mat-label>Barcode Status</mat-label>
+        <mat-select [(ngModel)]="barcodeFilters.barcodeStatus">
+          <mat-option value="">All</mat-option>
+          <mat-option *ngFor="let s of statusOptions" [value]="s.value">
+            {{ s.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="field-item">
+      <mat-form-field appearance="outline">
+        <mat-label>Stock Status</mat-label>
+        <mat-select [(ngModel)]="barcodeFilters.stockStatus">
+          <mat-option value="">All</mat-option>
+          <mat-option *ngFor="let s of stockStatusOptions" [value]="s.value">
+            {{ s.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+  </div>
+
+  <!-- EXTENDED -->
+  <div class="extended-search-toggle">
+    <button class="extended-btn" (click)="toggleAdvanced()">
+      <mat-icon>{{ showAdvanced ? 'remove' : 'add' }}</mat-icon>
+      {{ showAdvanced ? 'Hide Extended Search' : 'Extended Search' }}
+    </button>
+  </div>
+
+  <!-- ADVANCED -->
+  <div class="form-container-1 advanced-row" *ngIf="showAdvanced">
+
+    <div class="field-item dt-block">
+      <mat-form-field appearance="outline">
+  <mat-label>Start</mat-label>
+  <input
+    matInput
+    type="datetime-local"
+    [(ngModel)]="barcodeFilters.fromDate"
+    #startInput
+    (click)="openPicker(startInput)"
+    (focus)="openPicker(startInput)"
+  />
+  <mat-icon matSuffix>event</mat-icon> <!-- ✅ icon -->
+</mat-form-field>
+    </div>
+
+    <div class="field-item dt-block">
+      <mat-form-field appearance="outline">
+        <mat-label>End</mat-label>
+        <input
+          matInput
+          type="datetime-local"
+          [(ngModel)]="barcodeFilters.toDate"
+          #endInput
+          (click)="openPicker(endInput)"
+          (focus)="openPicker(endInput)"
+        />
+         <mat-icon matSuffix>event</mat-icon>
+      </mat-form-field>
+    </div>
+
+  </div>
+
+  <!-- BUTTONS -->
+  <div class="btn-row-center">
+    <button class="action-btn search-btn" (click)="onSearch()">
+      <mat-icon>search</mat-icon>
+      Search
+    </button>
+
+    <button class="action-btn reset-btn" (click)="clearFilters()">
+      <mat-icon>refresh</mat-icon>
+      Reset
+    </button>
+  </div>
+
+</div>
+
+
+    <!-- TABLE WRAPPER -->
+    <div class="table-responsive">
+
+      <!-- ========================= -->
+      <!-- BARCODE TABLE -->
+      <!-- ========================= -->
+      <table
+        *ngIf="searchMode === 'barcode'"
+        mat-table
+        [dataSource]="dataSource"
+        matSort
+        class="custom-table">
+
+        <ng-container matColumnDef="Id">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="link-cell" (click)="openBreakdown(row)">{{ row.id }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="barcodeName">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Barcode Name</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="link-cell" (click)="openBreakdown(row)">{{ row.barcodeName }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="storageLocation">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Storage Location</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="location-chip">{{ row.storageLocation || '—' }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="barcodeStatus">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Barcode Status</th>
+          <td mat-cell *matCellDef="let row">
+            <span [class]="'badge badge-' + row.barcodeStatus?.toLowerCase()">
+              {{ row.barcodeStatus }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="stockStatus">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Stock Status</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="type-chip">{{ row.stockStatus }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdOn">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Created On</th>
+          <td mat-cell *matCellDef="let row">
+            {{ row.createdOn | date: 'dd MMM yyyy, hh:mm a' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef>Action</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="action-btns">
+              <button mat-icon-button class="btn-edit" (click)="openEditPage(row)" matTooltip="Edit">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button class="btn-delete" (click)="confirmDelete(row)" matTooltip="Delete">
+                <mat-icon>delete</mat-icon>
+              </button>
+              <button mat-icon-button class="btn-view" (click)="openBreakdown(row)" matTooltip="View Breakdown">
+                <mat-icon>list_alt</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="barcodeDisplayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: barcodeDisplayedColumns"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell no-data-cell" [attr.colspan]="barcodeDisplayedColumns.length">
+            <mat-icon>inbox</mat-icon>
+            <span>No barcodes found</span>
+          </td>
+        </tr>
+      </table>
+
+      <!-- ========================= -->
+      <!-- MATERIAL TABLE -->
+      <!-- ========================= -->
+      <table
+        *ngIf="searchMode === 'material'"
+        mat-table
+        [dataSource]="dataSource"
+        matSort
+        class="custom-table">
+
+        <ng-container matColumnDef="Id">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="link-cell" (click)="openBreakdown(row)">{{ row.id }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="barcodeName">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Barcode Name</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="link-cell" (click)="openBreakdown(row)">{{ row.barcodeName }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="barcodeStatus">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Barcode Status</th>
+          <td mat-cell *matCellDef="let row">
+            <span [class]="'badge badge-' + row.barcodeStatus?.toLowerCase()">
+              {{ row.barcodeStatus }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="stockStatus">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Stock Status</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="type-chip">{{ row.stockStatus }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="storageLocation">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Storage Location</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="location-chip">{{ row.storageLocation || '—' }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="matId">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Mat ID</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="link-cell" (click)="openMaterialBreakdown(row)">{{ row.matId }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="matShortDesc">
+          <th mat-header-cell *matHeaderCellDef>Short Description</th>
+          <td mat-cell *matCellDef="let row">{{ row.matShortDesc || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="matType">
+          <th mat-header-cell *matHeaderCellDef>Mat Type</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="type-chip" *ngIf="row.matType; else dashTpl">{{ row.matType }}</span>
+            <ng-template #dashTpl>—</ng-template>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="quantity">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="qty-badge">{{ row.quantity }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="remainingQuantity">
+          <th mat-header-cell *matHeaderCellDef>Remaining</th>
+          <td mat-cell *matCellDef="let row">
+            {{ row.remainingQuantity ?? '—' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdOn">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Barcode Created On</th>
+          <td mat-cell *matCellDef="let row">
+            {{ row.barcodeCreatedOn | date: 'dd MMM yyyy, hh:mm a' }}
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="materialDisplayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: materialDisplayedColumns"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell no-data-cell" [attr.colspan]="materialDisplayedColumns.length">
+            <mat-icon>inbox</mat-icon>
+            <span>No matching materials found</span>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Spinner -->
+      <div class="spinner-overlay" *ngIf="isLoading">
+        <mat-progress-spinner mode="indeterminate" diameter="40"></mat-progress-spinner>
+      </div>
+    </div>
+
+   <app-pagination
+  [currentPage]="currentPage"
+  [lastPage]="totalPages"
+  [message]="message"
+  (pageChanged)="goToPage($event)">
+</app-pagination>
+
+  </mat-card>
+</div>

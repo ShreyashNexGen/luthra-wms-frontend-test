@@ -1,0 +1,181 @@
+.login-container {
+  min-width: 450px;
+  max-width: 500px;
+  margin: auto;
+  padding: 30px;
+  border-radius: 12px;
+  // background: linear-gradient(135deg, #ffffff, #f3f6ff);
+  // box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.15);
+  text-align: center;
+}
+
+.login-header-wrapper {
+  h2 {
+    font-weight: 700;
+    color: #333;
+  }
+
+  p {
+    color: #666;
+    font-size: 14px;
+  }
+}
+
+.full-width {
+  width: 100%;
+  // margin-bottom: 16px;
+}
+.mat-mdc-form-field {
+  font-size: 15px;
+  width: 100%;
+  position: relative;
+}
+
+.input-icon {
+  color: #607d8b;
+}
+
+.action-container {
+  margin-top: 10px;
+}
+
+/* Options container (Remember Me & Forgot Password) */
+.options-container {
+  display: flex;
+  justify-content: end;
+  align-items: center;
+  margin: 10px 0;
+}
+
+.forgot-password {
+  color: #007bff !important;
+  text-decoration: none !important;
+  font-size: 14px !important;
+  cursor: pointer !important;
+}
+
+.forgot-password:hover {
+  text-decoration: underline !important;
+}
+
+.login-btn {
+  width: 100%;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 8px;
+}
+
+.separator {
+  margin: 15px 0;
+  font-size: 14px;
+  color: #777;
+  position: relative;
+}
+
+.separator::before,
+.separator::after {
+  content: "";
+  width: 30%;
+  height: 1px;
+  background: #ccc;
+  display: inline-block;
+  position: absolute;
+  top: 50%;
+}
+
+.separator::before {
+  left: 0;
+}
+
+.separator::after {
+  right: 0;
+}
+
+.social-login {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.icon-btn {
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  font-size: 20px;
+  color: white;
+}
+
+.icon-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0px 3px 10px rgba(0, 0, 0, 0.15);
+}
+
+.google-btn {
+  background-color: #db4437;
+}
+
+.microsoft-btn {
+  background-color: #666;
+}
+
+.linkedin-btn {
+  background-color: #0077b5;
+}
+
+.github-btn {
+  background-color: #333;
+}
+.register-link {
+  font-size: 14px;
+  color: #444;
+
+  a {
+    color: #3f51b5;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+}
+.error-message {
+  color: #d32f2f;
+  background: #ffebee;
+  padding: 10px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+.social-login .icon-btn {
+  position: relative;
+  cursor: not-allowed; /* Change cursor to indicate it's not applicable */
+  opacity: 0.6; /* Make it slightly faded */
+  pointer-events: none; /* Prevent clicking */
+}
+
+.social-login .icon-btn::before {
+  content: "🚫"; /* Not applicable symbol */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.5rem;
+  color: red;
+  font-weight: bold;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.social-login .icon-btn:hover::before {
+  opacity: 1; /* Show the symbol on hover */
+}

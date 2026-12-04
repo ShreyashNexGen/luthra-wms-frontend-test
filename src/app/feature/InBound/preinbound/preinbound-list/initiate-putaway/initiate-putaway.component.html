@@ -1,0 +1,193 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+<div class="page-wrapper">
+  <div class="breadcrumb-bar">
+    <nav class="breadcrumb-nav" aria-label="breadcrumb">
+      <div class="breadcrumb-pill" (click)="router.navigate(['/dashboard'])">
+        <i class="ti ti-home"></i><span>Home</span>
+      </div>
+      <span class="breadcrumb-sep">›</span>
+      <div class="breadcrumb-pill" (click)="router.navigate(['/inbound/preinbound'])">
+        <span>Preinbound</span>
+      </div>
+      <span class="breadcrumb-sep">›</span>
+      <div class="breadcrumb-pill active">
+        <span>Instant Pallet Scanning</span>
+      </div>
+    </nav>
+  </div>
+
+  <div class="content-area">
+
+    <!-- ============ STAGE 1: centered pallet entry ============ -->
+    <div class="pallet-entry-stage" *ngIf="!activePalletId" [@stageFade]>
+      <div class="pallet-entry-card">
+        <div class="pallet-entry-icon"><i class="ti ti-scan"></i></div>
+        <h2>Scan Container Pallet</h2>
+        <p>Enter or scan a Pallet ID barcode to begin the putaway session.</p>
+
+        <div class="pallet-entry-input-row">
+          <div class="inline-search pallet-entry-input">
+            <i class="ti ti-barcode"></i>
+            <input type="text"
+                   placeholder="e.g. PLT-0004"
+                   [(ngModel)]="palletCodeInput"
+                   (ngModelChange)="onPalletCodeChange()"
+                   (keyup.enter)="onPalletScan()" />
+          </div>
+
+          <button class="btn-top pallet-entry-btn"
+                  [disabled]="isScanning || !palletCodeInput.trim()"
+                  (click)="onPalletScan()">
+            <mat-spinner *ngIf="isScanning" diameter="14" style="display:inline-block;"></mat-spinner>
+            <i *ngIf="!isScanning" class="ti ti-check"></i>
+            {{ isScanning ? 'Resolving...' : 'Set Pallet' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ STAGE 2: active workspace ============ -->
+    <ng-container *ngIf="activePalletId">
+
+      <div class="overview-card pallet-summary-bar" [@stageFade]>
+  <div class="pallet-summary-left">
+    <div class="pallet-summary-icon"><i class="ti ti-box"></i></div>
+    <div>
+      <div class="pallet-summary-label">Active Pallet</div>
+      <div class="pallet-summary-value">
+        {{ palletCodeInput }} <span class="pallet-id-tag">ID #{{ activePalletId }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Remarks now sits right next to the pallet info, not at the far edge -->
+  <div class="remarks-field">
+    <label>SESSION REMARKS (OPTIONAL)</label>
+    <input type="text" class="table-inline-input" placeholder="Add delivery or run comments..." [(ngModel)]="remarksInput" />
+  </div>
+
+  <!-- Switch Pallet pinned to the rightmost side via margin-left:auto -->
+  <button class="btn-top btn-switch-pallet" (click)="switchPallet()">
+    <i class="ti ti-arrows-right-left"></i> Switch Pallet
+  </button>
+</div>
+
+      <div class="table-card" *ngIf="existingRows.length > 0" [@stageFade]>
+        <div class="th-bar">
+          <div>
+            <div class="th-title">Already Committed to This Pallet</div>
+            <div class="th-meta">{{ existingRows.length }} item(s) previously submitted on Pallet ID #{{ activePalletId || '—' }} — read-only, not resent on next commit.</div>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th style="width:50px; text-align:center;">#</th>
+                <th>Mat ID</th>
+                <th>Origin Voucher</th>
+                <th>Batch No</th>
+                <th style="width:140px; text-align:right;">Quantity Count</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of existingRows; let idx = index">
+                <td style="text-align:center; color:#94a3b8; font-weight:600;">{{ idx + 1 }}</td>
+                <td><span style="font-weight:700; color:#2563eb;">{{ row.matId }}</span></td>
+                <td><span class="voucher-chip-inline">{{ row.voucherNo || 'Cross-Dock' }}</span></td>
+                <td><span class="batch-chip">{{ row.batchNo || '—' }}</span></td>
+                <td style="text-align:right;">{{ row.quantity }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-card workspace-card" [@stageFade]>
+        <div class="th-bar workspace-th-bar">
+          <div class="workspace-scan-block">
+            <!-- <div class="th-title">Container Workspace Inventory Grid</div> -->
+            <!-- <div class="th-meta">{{ scannedRows.length }} new item configuration(s) staged for Pallet ID #{{ activePalletId || '—' }}</div> -->
+
+            <!-- Only the material scan input + Add button live here now -->
+            <div class="scan-controls-row">
+  <div class="scan-field">
+    <label>SCAN MATERIAL ITEM QR CODE</label>
+    <div class="inline-search">
+      <i class="ti ti-qrcode"></i>
+      <input type="text"
+             placeholder="Scan or type material..."
+             [(ngModel)]="materialScanInput"
+             (keyup.enter)="onMaterialScan()" />
+    </div>
+  </div>
+
+  <button class="btn-top scan-add-btn"
+          [disabled]="isScanning || !materialScanInput.trim()"
+          (click)="onMaterialScan()">
+    <i class="ti ti-plus"></i> Add Entry
+  </button>
+</div>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th style="width:50px; text-align:center;">#</th>
+                <th>Mat ID</th>
+                <th>Origin Voucher</th>
+                <th>Batch No</th>
+                <th style="width:140px; text-align:right;">Quantity Count</th>
+                <th style="width:80px; text-align:center;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngIf="scannedRows.length === 0">
+                <td colspan="6" class="no-data-cell">
+                  <i class="ti ti-package-import" style="font-size:24px; display:block; margin:0 auto 4px;"></i>
+                  No newly scanned lines staged yet. Scan items to add them.
+                </td>
+              </tr>
+
+              <tr *ngFor="let row of scannedRows; let idx = index">
+                <td style="text-align:center; color:#94a3b8; font-weight:600;">{{ idx + 1 }}</td>
+                <td><span style="font-weight:700; color:#2563eb;">{{ row.matId }}</span></td>
+                <td><span class="voucher-chip-inline">{{ row.voucherNo || 'Cross-Dock' }}</span></td>
+                <td><span class="batch-chip">{{ row.batchNo || '—' }}</span></td>
+                <td>
+                  <input type="number" class="table-inline-input" style="text-align:right;" [(ngModel)]="row.quantity" />
+                </td>
+                <td style="text-align:center;">
+                  <button class="actbtn actbtn-red" matTooltip="Remove Local Line" (click)="removeLocalRow(idx)">
+                    <i class="ti ti-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="selection-bar">
+          <span class="selection-hint">
+            <i class="ti ti-database-leak"></i> Only newly scanned items are stored locally and sent on commit. Already-committed items above are not resubmitted.
+          </span>
+
+          <button class="sel-btn sel-clear" (click)="clearStagedWorkspace()">Reset Form</button>
+
+          <button class="sel-btn sel-btn-commit"
+                  [disabled]="isSubmitting || !activePalletId || !hasStagedChanges"
+                  (click)="submitStagedManifest()">
+            <mat-spinner *ngIf="isSubmitting" diameter="14" style="display:inline-block; margin-right:6px;"></mat-spinner>
+            <i *ngIf="!isSubmitting" class="ti ti-device-floppy"></i>
+              {{ isSubmitting ? 'Processing Transaction...' : 'Commit Pallet Manifest' }}
+          </button>
+        </div>
+      </div>
+    </ng-container>
+
+  </div>
+</div>

@@ -1,0 +1,39 @@
+name: Build Angular for Jenkins Deployment (Yarn)
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20.19.2
+
+    - name: Install Yarn
+      run: npm install -g yarn
+
+    - name: Install dependencies
+      run: yarn install --frozen-lockfile
+
+    - name: Build Angular app
+      run: npm run build:prod
+
+    - name: Package build as ZIP
+      run: |
+        cd dist/luthra-wms
+        zip -r ../../angular-artifact.zip .
+
+    - name: Upload build artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: angular-build
+        path: angular-artifact.zip

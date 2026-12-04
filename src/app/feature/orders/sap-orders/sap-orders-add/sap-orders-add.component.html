@@ -1,0 +1,77 @@
+<div class="container-box">
+  <h2 style="text-align: center">Add New Record</h2>
+  <form>
+    <div class="popup-search-field">
+      <mat-form-field appearance="outline">
+        <mat-label>Company</mat-label>
+        <input matInput [(ngModel)]="formData.company" name="company" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Plant</mat-label>
+        <input matInput [(ngModel)]="formData.plant" name="plant" />
+      </mat-form-field>
+    </div>
+
+    <div class="popup-search-field">
+      <mat-form-field appearance="outline">
+        <mat-label>Warehouse</mat-label>
+        <input matInput [(ngModel)]="formData.warehouse" name="warehouse" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Mfr Name</mat-label>
+        <input matInput [(ngModel)]="formData.mfrName" name="mfrName" />
+      </mat-form-field>
+    </div>
+
+    <div class="popup-search-field">
+      <mat-form-field appearance="outline">
+        <mat-label>Part No</mat-label>
+        <input matInput [(ngModel)]="formData.partNo" name="partNo" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Description</mat-label>
+        <input matInput [(ngModel)]="formData.description" name="description" />
+      </mat-form-field>
+    </div>
+
+    <div class="popup-search-field">
+      <mat-form-field appearance="outline">
+        <mat-label>Item Type</mat-label>
+        <input matInput [(ngModel)]="formData.itemType" name="itemType" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Base UOM</mat-label>
+        <input matInput [(ngModel)]="formData.baseUOM" name="baseUOM" />
+      </mat-form-field>
+    </div>
+
+    <div class="popup-search-field">
+      <mat-form-field appearance="outline">
+        <mat-label>Created By</mat-label>
+        <input matInput [(ngModel)]="formData.createdBy" name="createdBy" />
+      </mat-form-field>
+
+<mat-form-field appearance="outline">
+  <mat-label>Created On</mat-label>
+  <input matInput [matDatepicker]="picker" [(ngModel)]="formData.createdOn" name="createdOn" />
+  <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+  <mat-datepicker #picker></mat-datepicker>
+</mat-form-field>
+
+
+    </div>
+
+    <div style="display: flex; gap: 10px; justify-content: center; margin-top: 1rem">
+      <button mat-raised-button type="button" [mat-dialog-close]="false">
+        <mat-icon>cancel</mat-icon> Cancel
+      </button>
+      <button mat-raised-button color="primary" (click)="add()">
+        <mat-icon>add</mat-icon> Add
+      </button>
+    </div>
+  </form>
+</div>

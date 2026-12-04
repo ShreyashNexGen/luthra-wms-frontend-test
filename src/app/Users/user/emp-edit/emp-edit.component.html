@@ -1,0 +1,85 @@
+<div class="container-box">
+  <h2 style="text-align: center">Edit Employee Details</h2>
+  <form [formGroup]="updteUserForm">
+    <div class="popup-search-field">
+      <mat-form-field appearance="outline">
+        <mat-label>User Name</mat-label>
+        <input
+          matInput
+          type="text"
+          [readonly]="true"
+          placeholder="User Name"
+          formControlName="username"
+          />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Employee Name</mat-label>
+        <input
+          matInput
+          type="text"
+          required
+          placeholder="Enter Employee Name"
+          formControlName="name"
+          />
+        @if (updteUserForm.get('name')?.hasError('required')) {
+          <mat-error>
+            Employee Name is required
+          </mat-error>
+        }
+      </mat-form-field>
+    </div>
+    <div class="popup-search-field">
+      <mat-form-field appearance="outline">
+        <mat-label>Phone Number</mat-label>
+        <input
+          matInput
+          type="text"
+          maxlength="10"
+          placeholder="Enter Phone Number"
+          formControlName="mobile"
+          />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>isActive</mat-label>
+        <mat-select formControlName="isActive">
+          @for (option of is_Active; track option) {
+            <mat-option [value]="option">{{
+              option
+            }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div class="popup-search-field">
+      <mat-form-field appearance="outline" class="row">
+        <mat-label>Email</mat-label>
+        <input
+          matInput
+          type="email"
+          required
+          placeholder="Enter the Email"
+          formControlName="email"
+          />
+        @if (updteUserForm.get('email')?.hasError('required')) {
+          <mat-error>
+            Email is required
+          </mat-error>
+        }
+      </mat-form-field>
+    </div>
+    <div style="display: flex; gap: 10px; justify-content: center">
+      <button mat-raised-button type="button" [mat-dialog-close]="false">
+        <mat-icon>cancel</mat-icon> Cancel
+      </button>
+      <button
+        mat-raised-button
+        type="button"
+        color="primary"
+        (click)="onFormSubmit()"
+        [disabled]="updteUserForm.invalid"
+        >
+        Update Employee Details<mat-icon>person</mat-icon>
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,181 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+<div class="page-wrapper">
+  <div class="breadcrumb-bar">
+    <nav class="breadcrumb-nav" aria-label="breadcrumb">
+      <div class="breadcrumb-pill" (click)="router.navigate(['/dashboard'])">
+        <i class="ti ti-home"></i><span>Home</span>
+      </div>
+      <span class="breadcrumb-sep">›</span>
+      <div class="breadcrumb-pill" style="cursor: default;">
+        <span>Inbound</span>
+      </div>
+      <span class="breadcrumb-sep">›</span>
+      <div class="breadcrumb-pill" (click)="router.navigate(['/inbound/preinbound'])">
+        <span>Preinbound</span>
+      </div>
+      <span class="breadcrumb-sep">›</span>
+      <div class="breadcrumb-pill active">
+        <span>Quality Check</span>
+      </div>
+      <span class="breadcrumb-sep">›</span>
+      <span class="voucher-tag">{{ voucher?.voucherNo || ('Voucher #' + voucherId) }}</span>
+    </nav>
+  </div>
+
+  <div class="content-area">
+
+    <div class="overview-card" *ngIf="voucher">
+      <div class="card-top-row">
+        <div class="card-title-block">
+          <h2>Quality Check</h2>
+        </div>
+        <div class="overview-badges">
+          <span class="bdg" [ngClass]="getQcClass(overallStatus)">
+            <span class="bdot"></span>{{ undecidedCount }} of {{ lines.length }} pending
+          </span>
+          <span class="bdg bdg-locked" *ngIf="isLocked">
+            <i class="ti ti-lock" style="font-size:11px;"></i> Locked
+          </span>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <div class="field-view-item">
+          <span class="fv-label"><i class="ti ti-receipt fv-icon"></i>Delivery / Voucher</span>
+          <code class="fv-code">{{ voucher.inboundDelivery || voucher.voucherNo || '—' }}</code>
+        </div>
+        <div class="field-view-item">
+          <span class="fv-label"><i class="ti ti-file-description fv-icon"></i>Material Doc / PB</span>
+          <code class="fv-code">{{ voucher.materialDocument || voucher.pbNo || '—' }}</code>
+        </div>
+        <div class="field-view-item">
+          <span class="fv-label"><i class="ti ti-user fv-icon"></i>Inspector</span>
+          <input type="text" class="fv-input" [(ngModel)]="checkedBy" (ngModelChange)="markDirty()" placeholder="Enter inspector name" [disabled]="isLocked" />
+        </div>
+        <div class="field-view-item text-center">
+          <span class="fv-label justify-center"><i class="ti ti-packages fv-icon"></i>Material Lines</span>
+          <span class="fv-value highlight-val">{{ lines.length }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="th-bar">
+        <div>
+          <div class="th-title">Quality Check — Material Lines</div>
+          <div class="th-meta">{{ pendingCount }} pending · {{ passedCount }} passed · {{ partialCount }} partial · {{ failedCount }} failed · {{ holdCount }} hold</div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th class="num-col">#</th>
+              <th class="mat-col">Mat Code / ID</th>
+              <th class="desc-col">Short Description</th>
+              <th class="cat-col">Category</th>
+              <th class="batch-col">Batch</th>
+              <th class="qty-col">Received Qty</th>
+              <th class="uom-col">UOM</th>
+              <th class="qc-decision-col">QC Decision</th>
+              <th class="qty-split-col">Accepted / Rejected</th>
+              <th class="remarks-col">Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="isLoading">
+              <td colspan="10" class="no-data-cell">
+                <mat-progress-spinner mode="indeterminate" diameter="28"></mat-progress-spinner>
+              </td>
+            </tr>
+
+            <tr *ngIf="!isLoading && lines.length === 0">
+              <td colspan="10" class="no-data-cell">
+                <i class="ti ti-inbox" style="font-size:24px; display:block; margin:0 auto 4px;"></i>
+                No material lines found on this voucher.
+              </td>
+            </tr>
+
+            <tr *ngFor="let line of lines; let i = index">
+              <td class="num-col" style="color:#94a3b8; font-weight:600;">{{ i + 1 }}</td>
+              <td class="mat-col"><span class="id-cell">{{ line.materialCode || line.matData?.matNo || line.matId }}</span></td>
+              <td class="desc-col">
+                <span class="desc-text" [matTooltip]="line.matData?.desc || ''">{{ line.matData?.desc || '—' }}</span>
+              </td>
+              <td class="cat-col">
+                <span class="bdg" *ngIf="line.matData?.matCategory; else noCategory">{{ line.matData?.matCategory }}</span>
+                <ng-template #noCategory><span style="color:#cbd5e1;">—</span></ng-template>
+              </td>
+              <td class="batch-col"><span class="batch-chip">{{ line.batch || line.batchNo || '—' }}</span></td>
+              <td class="qty-col"><span class="qty-badge">{{ (line.quantity != null ? line.quantity : line.receivedQuantity) ?? 0 }}</span></td>
+              <td class="uom-col" style="color:#64748b; font-weight:600;">{{ line.unit || line.matData?.uom || '—' }}</td>
+              <td class="qc-decision-col">
+                <div class="qc-btn-group">
+                  <button type="button" class="qc-btn qc-btn-pass" [class.active]="line.qcStatus === QcStatus.PASSED"
+                          [disabled]="isLocked" matTooltip="Pass" (click)="setLineStatus(line, QcStatus.PASSED)">
+                    <i class="ti ti-check"></i> Pass
+                  </button>
+                  <button type="button" class="qc-btn qc-btn-partial" [class.active]="line.qcStatus === QcStatus.PARTIAL"
+                          [disabled]="isLocked" matTooltip="Partial" (click)="setLineStatus(line, QcStatus.PARTIAL)">
+                    <i class="ti ti-percentage"></i> Partial
+                  </button>
+                  <button type="button" class="qc-btn qc-btn-fail" [class.active]="line.qcStatus === QcStatus.FAILED"
+                          [disabled]="isLocked" matTooltip="Fail" (click)="setLineStatus(line, QcStatus.FAILED)">
+                    <i class="ti ti-x"></i> Fail
+                  </button>
+                  <button type="button" class="qc-btn qc-btn-hold" [class.active]="line.qcStatus === QcStatus.HOLD"
+                          [disabled]="isLocked" matTooltip="Hold" (click)="setLineStatus(line, QcStatus.HOLD)">
+                    <i class="ti ti-player-pause"></i> Hold
+                  </button>
+                </div>
+              </td>
+              <td class="qty-split-col">
+                <ng-container *ngIf="line.qcStatus === QcStatus.PARTIAL; else readonlySplit">
+                  <div class="split-input-row">
+                    <input type="number" class="split-input" min="0" [max]="line.receivedQuantity"
+                           [(ngModel)]="line.acceptedQuantity"
+                           (ngModelChange)="onAcceptedQuantityChange(line)"
+                           [disabled]="isLocked" />
+                    <span class="split-sep">/</span>
+                    <span class="split-readonly">{{ line.rejectedQuantity }}</span>
+                  </div>
+                </ng-container>
+                <ng-template #readonlySplit>
+                  <span class="split-readonly-both">{{ line.acceptedQuantity || 0 }} / {{ line.rejectedQuantity || 0 }}</span>
+                </ng-template>
+              </td>
+              <td class="remarks-col">
+                <input type="text" class="remarks-input" [(ngModel)]="line.qcRemarks" (ngModelChange)="markDirty()" placeholder="Remarks" [disabled]="isLocked" />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="footer-actions" *ngIf="!isLoading && lines.length > 0">
+      <span class="footer-hint" *ngIf="undecidedCount > 0">
+        <i class="ti ti-alert-triangle"></i> {{ undecidedCount }} line(s) still pending or on hold
+      </span>
+      <span class="footer-hint" *ngIf="undecidedCount === 0 && hasUnsavedChanges && !isLocked">
+        <i class="ti ti-alert-circle"></i> Save your QC results before advancing to Palletization
+      </span>
+      <div class="footer-btns">
+        <button class="ftbtn ftbtn-save"
+                [class.ftbtn-save-highlight]="hasUnsavedChanges && !isLocked"
+                [disabled]="isSaving || isLocked || !hasUnsavedChanges"
+                (click)="saveResults()">
+          <i class="ti ti-device-floppy"></i> {{ isSaving ? 'Saving...' : 'Save Results' }}
+        </button>
+        <button class="ftbtn ftbtn-advance"
+                [disabled]="undecidedCount > 0 || hasUnsavedChanges || isLocked || isSaving"
+                (click)="advanceToPalletization()">
+          <i class="ti ti-arrow-right"></i> Advance to Palletization
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>

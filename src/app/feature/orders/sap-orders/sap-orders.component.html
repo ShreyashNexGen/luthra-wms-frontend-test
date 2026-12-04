@@ -1,0 +1,94 @@
+<!-- Breadcrumb & Action Buttons -->
+<div class="breadcrumb-with-button">
+  <div class="breadcrumb">
+    <span class="breadcrumb-item">Home</span>
+    <span class="breadcrumb-separator">❯</span>
+    <span class="breadcrumb-item">Orders</span>
+    <span class="breadcrumb-separator">❯</span>
+    <span class="breadcrumb-current">SAP Orders</span>
+  </div>
+
+  <div style="display: flex; gap: 10px;">
+    <!-- Toggle Filters Button -->
+    <button mat-raised-button color="accent" (click)="showFilters = !showFilters">
+      <mat-icon>filter_alt</mat-icon>
+      {{ showFilters ? 'Hide Filters' : 'Apply Filters' }}
+    </button>
+
+    <!-- Export Button -->
+    <button mat-raised-button color="primary" (click)="exportToExcel()">
+      <mat-icon>file_download</mat-icon>
+      Download
+    </button>
+  </div>
+</div>
+
+<!-- Table Section -->
+<div class="table-container">
+
+  <!-- Page Size Dropdown -->
+  <div class="entries-selector">
+    <h5>Show</h5>
+    <select [(ngModel)]="selectedValue" (change)="onPageSizeChange(selectedValue)">
+      <option *ngFor="let size of [10, 25, 50, 100]" [value]="size">{{ size }}</option>
+    </select>
+    <h5>entries</h5>
+  </div>
+
+  <!-- Angular Material Table -->
+  <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
+    <!-- Columns Definition (Header + Filter + Data) -->
+    <ng-container *ngFor="let col of tableColumns" [matColumnDef]="col.key">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ col.label }}</th>
+      <td mat-cell *matCellDef="let row">{{ row[col.key] }}</td>
+    </ng-container>
+
+    <ng-container *ngFor="let col of tableColumns" [matColumnDef]="col.key + '-filter'">
+      <td mat-header-cell *matHeaderCellDef>
+        <input matInput placeholder="Search" (keyup)="applyFilter($event, col.key)" />
+      </td>
+    </ng-container>
+
+    <!-- Created On Date Formatting -->
+    <ng-container matColumnDef="createdOn">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Created On</th>
+      <td mat-cell *matCellDef="let row">{{ row.createdOn | date:'yyyy-MM-dd' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="createdOn-filter">
+      <td mat-header-cell *matHeaderCellDef>
+        <input matInput placeholder="dd-mm-yyyy" (keyup)="applyFilter($event, 'createdOn')" />
+      </td>
+    </ng-container>
+
+    <!-- Action Buttons -->
+    <ng-container matColumnDef="action">
+      <th mat-header-cell *matHeaderCellDef>Action</th>
+      <td mat-cell *matCellDef="let row">
+        <button mat-icon-button color="primary" (click)="onEdit(row)">
+          <mat-icon>edit</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="action-filter">
+      <td mat-header-cell *matHeaderCellDef></td>
+    </ng-container>
+
+    <!-- Table Rows -->
+    <tr mat-header-row *matHeaderRowDef="headerRow"></tr>
+    <tr mat-header-row *matHeaderRowDef="filterRow" [style.display]="showFilters ? 'table-row' : 'none'"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+  </table>
+
+  <!-- Pagination Section -->
+  <div class="pagination-wrapper">
+    <div class="pagination-info">
+      Showing page {{ currentPage }} of {{ lastPage }}
+    </div>
+    <app-pagination
+      [currentPage]="currentPage"
+      [lastPage]="lastPage"
+      (pageChanged)="onPageChanged($event)">
+    </app-pagination>
+  </div>
+
+</div>

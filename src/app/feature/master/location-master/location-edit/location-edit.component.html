@@ -1,0 +1,150 @@
+<div class="page-shell">
+
+  <!-- Header -->
+  <div class="page-header-wrap">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="breadcrumb-bar">
+          <div class="breadcrumb-pill" (click)="goBack()"><mat-icon>home</mat-icon><span>Home</span></div>
+          <span class="breadcrumb-sep">›</span>
+          <div class="breadcrumb-pill" (click)="goBack()"><span>Locations</span></div>
+          <span class="breadcrumb-sep">›</span>
+          <div class="breadcrumb-pill active"><span>Edit</span></div>
+          <span class="breadcrumb-sep">›</span>
+          <span class="loc-tag">{{ location?.locationCode || ('ID #' + locationId) }}</span>
+        </div>
+      </div>
+      <div class="page-header-right">
+        <button mat-raised-button class="btn-top btn-secondary" (click)="goBack()">
+          <mat-icon>arrow_back</mat-icon> Back
+        </button>
+        <button mat-raised-button class="btn-top btn-save" [disabled]="!canSave" (click)="onSave()">
+          <mat-icon>{{ isSaving ? 'hourglass_top' : 'save' }}</mat-icon>
+          {{ isSaving ? 'Saving...' : 'Save Changes' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-wrap" *ngIf="isLoading">
+    <mat-spinner diameter="36"></mat-spinner>
+  </div>
+
+  <div *ngIf="!isLoading && location" class="content-area">
+
+    <!-- Read-only Overview Card -->
+    <div class="overview-card">
+      <div class="card-top-row">
+        <div class="card-title-block">
+          <h2>Location Details</h2>
+          <p>Read-only reference information</p>
+        </div>
+        <mat-chip-set>
+          <mat-chip class="chip-primary">{{ location.locationCode }}</mat-chip>
+        </mat-chip-set>
+      </div>
+
+      <div class="readonly-grid">
+        <div class="ro-item">
+          <span class="ro-label"><mat-icon class="ro-icon">tag</mat-icon>Location ID</span>
+          <span class="ro-value">{{ location.locationId }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label"><mat-icon class="ro-icon">view_column</mat-icon>Stacker</span>
+          <span class="ro-value">S{{ location.stackerNumber }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label"><mat-icon class="ro-icon">view_week</mat-icon>Column</span>
+          <span class="ro-value">C{{ location.columnNumber }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label"><mat-icon class="ro-icon">table_rows</mat-icon>Row</span>
+          <span class="ro-value">R{{ location.rowNumber }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label"><mat-icon class="ro-icon">layers</mat-icon>Dip</span>
+          <span class="ro-value">{{ location.dipNumber }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label"><mat-icon class="ro-icon">location_on</mat-icon>Location Code</span>
+          <code class="ro-code">{{ location.locationCode }}</code>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label"><mat-icon class="ro-icon">swap_horiz</mat-icon>Direction</span>
+          <span class="ro-value">{{ location.direction }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Editable Fields Card -->
+    <div class="edit-card">
+      <div class="card-top-row">
+        <div class="card-title-block">
+          <h2>Edit Fields</h2>
+          <p>Only editable fields are shown below</p>
+        </div>
+      </div>
+
+      <div class="edit-grid">
+
+        <!-- Status -->
+        <div class="field-wrap" [class.field-changed]="isFieldChanged('locationStatus')">
+          <label class="field-label"><mat-icon class="lbl-icon">circle</mat-icon>Location Status</label>
+          <mat-form-field appearance="outline" class="edit-field">
+            <mat-select [(ngModel)]="form.locationStatus">
+              <mat-option *ngFor="let s of locationStatusOptions" [value]="s.value">{{ s.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <span class="changed-dot" *ngIf="isFieldChanged('locationStatus')">changed</span>
+        </div>
+
+        <!-- Pallet Present -->
+        <div class="field-wrap" [class.field-changed]="isFieldChanged('palletPresent')">
+          <label class="field-label"><mat-icon class="lbl-icon">inventory_2</mat-icon>Pallet Present</label>
+          <mat-form-field appearance="outline" class="edit-field">
+            <mat-select [(ngModel)]="form.palletPresent">
+              <mat-option [value]="true">Yes</mat-option>
+              <mat-option [value]="false">No</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <span class="changed-dot" *ngIf="isFieldChanged('palletPresent')">changed</span>
+        </div>
+
+        <!-- Material Present -->
+        <div class="field-wrap" [class.field-changed]="isFieldChanged('materialPresent')">
+          <label class="field-label"><mat-icon class="lbl-icon">category</mat-icon>Material Present</label>
+          <mat-form-field appearance="outline" class="edit-field">
+            <mat-select [(ngModel)]="form.materialPresent">
+              <mat-option [value]="true">Yes</mat-option>
+              <mat-option [value]="false">No</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <span class="changed-dot" *ngIf="isFieldChanged('materialPresent')">changed</span>
+        </div>
+
+        <!-- Pallet ID -->
+        <div class="field-wrap" [class.field-changed]="isFieldChanged('palletId')">
+          <label class="field-label"><mat-icon class="lbl-icon">qr_code_scanner</mat-icon>Pallet ID</label>
+          <mat-form-field appearance="outline" class="edit-field">
+            <input matInput type="number" min="0" [(ngModel)]="form.palletId" placeholder="0 = none" />
+          </mat-form-field>
+          <span class="changed-dot" *ngIf="isFieldChanged('palletId')">changed</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom actions -->
+    <div class="bottom-action-bar">
+      <button mat-raised-button class="btn-secondary" (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon> Back
+      </button>
+      <button mat-raised-button class="btn-save" [disabled]="!canSave" (click)="onSave()">
+        <mat-icon>{{ isSaving ? 'hourglass_top' : 'save' }}</mat-icon>
+        {{ isSaving ? 'Saving...' : 'Save Changes' }}
+      </button>
+    </div>
+
+  </div>
+</div>

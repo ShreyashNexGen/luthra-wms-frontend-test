@@ -1,0 +1,81 @@
+name: Build & Deploy Angular to  luthra-wms Dev Server
+
+on:
+  workflow_dispatch:
+    inputs:
+      feature_branch:
+        description: 'Branch to build (e.g., feature/login-ui)'
+        required: true
+        default: 'develop'
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+
+    env:
+      PROJECT_NAME: ruthra-wms
+      DOMAIN: ngsmart.in
+      DEPLOY_USER: nwg0kuqdmppw
+      REMOTE_PATH: public_html/ruthra-wms-dev.ngsmart.in
+      DIST_FOLDER: dist/luthra-wms
+      ZIP_NAME: angular-artifact.zip
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        ref: ${{ github.event.inputs.feature_branch }}
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20.19.2
+
+    - name: Install Yarn
+      run: npm install -g yarn
+
+    - name: Install dependencies
+      run: yarn install --frozen-lockfile
+
+    - name: Build Angular app
+      run: npm run build:prod
+
+    - name: Zip dist folder
+      run: |
+        cd ${{ env.DIST_FOLDER }}
+        zip -r ../../${{ env.ZIP_NAME }} .
+
+    - name: Upload artifact (optional)
+      uses: actions/upload-artifact@v4
+      with:
+        name: angular-build
+        path: ${{ env.ZIP_NAME }}
+
+    - name: Deploy ZIP to Dev Server
+      uses: appleboy/scp-action@v0.1.7
+      with:
+        host: ${{ env.DOMAIN }}
+        username: ${{ env.DEPLOY_USER }}
+        key: ${{ secrets.GODADDY_SSH_KEY }}
+        source: ${{ env.ZIP_NAME }}
+        target: ${{ env.REMOTE_PATH }}
+        strip_components: 0
+
+    - name: SSH Deploy on Dev Server
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ env.DOMAIN }}
+        username: ${{ env.DEPLOY_USER }}
+        key: ${{ secrets.GODADDY_SSH_KEY }}
+        script: |
+          cd ${{ env.REMOTE_PATH }}
+          echo "🧹 Cleaning old files..."
+          find . -mindepth 1 \( ! -name '.htaccess' ! -name 'cgi-bin' ! -name '${{ env.ZIP_NAME }}' \) -exec rm -rf {} +
+          unzip -o ${{ env.ZIP_NAME }}
+          if [ -d browser ]; then
+            mv -f browser/* . && rm -rf browser
+          else
+            echo 'No browser dir found.'
+          fi
+          echo "${{ github.event.inputs.feature_branch }}" > deployed-branch.txt
+          rm -f ${{ env.ZIP_NAME }}

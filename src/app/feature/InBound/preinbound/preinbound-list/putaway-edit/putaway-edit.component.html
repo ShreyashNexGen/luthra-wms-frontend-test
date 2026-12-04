@@ -1,0 +1,146 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+<div class="page-wrapper">
+  <div class="breadcrumb-bar">
+    <nav class="breadcrumb-nav">
+      <div class="breadcrumb-pill" (click)="router.navigate(['/dashboard'])"><i class="ti ti-home"></i> Home</div>
+      <span class="breadcrumb-sep">›</span>
+      <div class="breadcrumb-pill" (click)="cancel()">Putaway</div>
+      <span class="breadcrumb-sep">›</span>
+      <div class="breadcrumb-pill active">Edit Putaway</div>
+      <span class="voucher-tag" *ngIf="record">Run #{{ record.inboundId }}</span>
+    </nav>
+    <button class="btn-top btn-back" (click)="cancel()"><i class="ti ti-arrow-back"></i> Back</button>
+  </div>
+
+  <div *ngIf="loading" class="loading-wrap-center">
+    <mat-progress-spinner mode="indeterminate" diameter="30"></mat-progress-spinner>
+    <span>Loading putaway context...</span>
+  </div>
+
+  <div class="content-area" *ngIf="!loading && record">
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="overview-card">
+        <div class="card-top-row">
+          <div class="card-title-block">
+            <h2>Putaway Configuration</h2>
+            <p>Edit the submitted ASRS allocation using the same workflow as Pre-Inbound editing.</p>
+          </div>
+          <span class="bdg bdg-inprog"><span class="bdot"></span>{{ record.status }}</span>
+        </div>
+        <div class="overview-grid">
+          <div class="field-view-item readonly-field">
+            <span class="fv-label">Inbound ID</span><code class="fv-code">{{ record.inboundId }}</code>
+          </div>
+          <div class="field-view-item readonly-field">
+            <span class="fv-label">Pallet ID</span><code class="fv-code">{{ record.palletCode || record.palletId }}</code>
+          </div>
+          <div class="field-view-item editable-input-cell" #locationDropdownRef>
+            <span class="fv-label">Storage Location</span>
+            <div cdkOverlayOrigin #locationOrigin="cdkOverlayOrigin" style="display: flex; align-items: center; gap: 4px; position: relative;">
+              <input
+                type="text"
+                class="edit-date-input"
+                style="padding-right: 24px;"
+                placeholder="Type to search (e.g. S1...)"
+                [ngModel]="locationSearch"
+                [ngModelOptions]="{ standalone: true }"
+                (ngModelChange)="onLocationSearchInput($event)"
+                (focus)="onLocationSearchFocus()"
+                autocomplete="off" />
+              <button
+                *ngIf="form.get('locationId')?.value !== null || locationSearch"
+                type="button"
+                (click)="clearLocation($event)"
+                title="Clear storage location"
+                style="position: absolute; right: 6px; background: transparent; border: none; color: #64748b; cursor: pointer; font-size: 14px; line-height: 1; padding: 2px;">
+                ×
+              </button>
+            </div>
+
+            <ng-template
+              cdkConnectedOverlay
+              [cdkConnectedOverlayOrigin]="locationOrigin"
+              [cdkConnectedOverlayOpen]="locationDropdownOpen"
+              [cdkConnectedOverlayPositions]="overlayPositions"
+              [cdkConnectedOverlayWidth]="locationPanelWidth"
+              [cdkConnectedOverlayScrollStrategy]="scrollStrategy"
+              [cdkConnectedOverlayPush]="true"
+            >
+              <div
+                (mousedown)="$event.preventDefault()"
+                style="width: 100%; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; box-shadow: 0 10px 24px rgba(15,23,42,0.16); max-height: 220px; overflow-y: auto;">
+                <div *ngIf="!locationSearch.trim()" style="padding: 8px 10px; font-size: 11px; color: #64748b;">
+                  Type location code to search (e.g. S1)...
+                </div>
+                <div *ngIf="locationSearch.trim() && locationLoading" style="padding: 8px 10px; font-size: 11px; color: #64748b;">
+                  Searching locations...
+                </div>
+                <div *ngIf="locationSearch.trim() && !locationLoading && locations.length === 0" style="padding: 8px 10px; font-size: 11px; color: #64748b;">
+                  No matching locations found.
+                </div>
+                <button
+                  *ngFor="let loc of locations"
+                  type="button"
+                  [disabled]="isLocationDisabled(loc)"
+                  (click)="selectLocation(loc)"
+                  [style.background]="form.get('locationId')?.value === loc.locationId ? '#eff6ff' : '#fff'"
+                  [style.opacity]="isLocationDisabled(loc) ? '0.5' : '1'"
+                  [style.cursor]="isLocationDisabled(loc) ? 'not-allowed' : 'pointer'"
+                  style="width: 100%; text-align: left; padding: 7px 10px; border: none; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; color: #1e293b;">
+                  <span style="font-family: monospace; font-weight: 700;">{{ loc.locationCode }}</span>
+                  <span style="font-size: 10px; color: #64748b;">{{ loc.locationStatus }}</span>
+                </button>
+              </div>
+            </ng-template>
+          </div>
+          <div class="field-view-item editable-input-cell">
+            <span class="fv-label">Remarks</span>
+            <input formControlName="remarks" class="edit-date-input" placeholder="Putaway remarks">
+          </div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="th-bar"><div class="th-title">Putaway Details</div></div>
+        <div class="table-responsive">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th class="num-col">#</th><th>Mat ID</th><th>Short Desc</th><th>Voucher</th>
+                <th>Batch No</th><th style="text-align:right;">Qty to ASRS</th><th>UOM</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody formArrayName="details">
+              <tr *ngFor="let row of details.controls; let index = index" [formGroupName]="index">
+                <td>{{ index + 1 }}</td>
+                <td class="readonly-tbl-cell">{{ row.get('matId')?.value }}</td>
+                <td class="readonly-tbl-cell">{{ row.get('desc')?.value }}</td>
+                <td class="readonly-tbl-cell">{{ row.get('voucherNo')?.value }}</td>
+                <td class="input-td" [class.cell-dirty]="isDirty(index, 'batchNo')">
+                  <input formControlName="batchNo" class="tbl-form-input">
+                </td>
+                <td class="input-td" [class.cell-dirty]="isDirty(index, 'quantity')">
+                  <input type="number" formControlName="quantity" class="tbl-form-input text-right text-qty">
+                </td>
+                <td class="readonly-tbl-cell">{{ row.get('uom')?.value }}</td>
+                <td>
+                  <button type="button" class="actbtn actbtn-delete" matTooltip="Delete detail"
+                          (click)="deleteRow(index)"><i class="ti ti-trash"></i></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="action-footer-bar">
+        <button type="button" class="footer-btn btn-cancel-action" (click)="cancel()">Cancel Changes</button>
+        <button type="submit" class="footer-btn btn-submit-action" [disabled]="saving || !hasChanges">
+          <mat-progress-spinner *ngIf="saving" diameter="14"></mat-progress-spinner>
+          {{ saving ? 'Saving...' : 'Commit Updates' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

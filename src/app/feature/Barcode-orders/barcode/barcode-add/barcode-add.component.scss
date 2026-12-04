@@ -1,0 +1,269 @@
+.barcode-add-page {
+  padding: 10px;
+  background: #f4f7fb;
+}
+
+/* TOP BAR */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+/* =========================
+   BREADCRUMB
+========================= */
+.breadcrumb-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.breadcrumb-pill {
+  background: #1976d2;
+  color: #fff;
+  font-size: 11px;         /* was 13px */
+  font-weight: 600;
+  padding: 4px 10px;       /* was 8px 12px */
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.12);
+  cursor: pointer;
+}
+
+.breadcrumb-pill.active {
+  background: #1565c0;
+  cursor: default;
+}
+
+.breadcrumb-pill mat-icon {
+  font-size: 13px;
+  width: 13px;
+  height: 13px;
+  line-height: 13px;
+}
+
+.breadcrumb-sep {
+  font-size: 16px;
+  color: #5f6b7a;
+  font-weight: 700;
+}
+
+/* TITLE */
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* CARD */
+.main-card {
+  background: #fff;
+  border-radius: 6px;
+  padding: 10px;
+  border: 1px solid #e5e7eb;
+}
+
+/* HEADER */
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.header-left h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.header-icon {
+  font-size: 18px;
+  color: #1976d2;
+}
+
+/* ADD BUTTON */
+.btn-add {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  font-size: 11px;
+  color: #fff;
+  background: linear-gradient(135deg, #1976d2, #1565c0);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* ROWS */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.row-card {
+  border: 1px solid #e5e7eb;
+  background: #fafafa;
+  border-radius: 5px;
+  padding: 6px;
+  transition: 0.2s;
+}
+
+.row-card:hover {
+  border-color: #1976d2;
+}
+
+.row-header {
+  display: flex;
+  justify-content: space-between;
+  // margin-bottom: 4px;
+}
+
+.row-header span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+/* FIELDS */
+.row-fields {
+  display: grid;
+  grid-template-columns: 1fr 200px;
+  gap: 6px;
+}
+
+
+
+/* DROPDOWN */
+::ng-deep .mat-mdc-option {
+  min-height: 28px !important;
+  font-size: 11px !important;
+}
+
+/* ACTION BAR */
+.action-bar {
+  margin-top: 8px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* PRIMARY BUTTON */
+.btn-primary {
+  background: linear-gradient(135deg, #1976d2, #1565c0);
+  color: #fff;
+  padding: 6px 16px;
+  border-radius: 6px;
+  border: none;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn-primary:disabled {
+  background: #cbd5e1;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+/* SECONDARY BUTTON */
+.btn-secondary {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  padding: 6px 16px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.compact-form {
+
+  ::ng-deep .mat-mdc-form-field {
+    font-size: 11px !important;
+    width: 100%;
+  }
+
+  ::ng-deep .mat-mdc-text-field-wrapper {
+    height: 36px !important;
+    background: #fff !important;
+    border-radius: 5px !important;
+    padding: 0 8px !important;
+  }
+
+  ::ng-deep .mat-mdc-form-field-flex {
+    height: 36px !important;
+    align-items: center !important;
+    margin-top: 0 !important;
+  }
+
+  ::ng-deep .mat-mdc-form-field-infix {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    min-height: unset !important;
+    height: 36px !important;
+    display: flex !important;
+    align-items: center !important;
+    width: auto !important;
+  }
+
+  /* Label centered when not floated */
+  ::ng-deep .mdc-floating-label {
+    font-size: 11px !important;
+    top: 18px !important;
+    transform: translateY(-50%) !important;
+    color: rgba(0, 0, 0, 0.55) !important;
+    pointer-events: none !important;
+  }
+
+  /* Label floated above outline */
+  ::ng-deep .mdc-floating-label--float-above {
+    top: 0 !important;
+    transform: translateY(-40%) scale(0.75) !important;
+    color: rgba(0, 0, 0, 0.65) !important;
+  }
+
+  /* Input text */
+  ::ng-deep .mat-mdc-input-element {
+    font-size: 11px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    height: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Notch — open when label floated */
+  ::ng-deep .mdc-notched-outline--notched .mdc-notched-outline__notch {
+    border-top: none !important;
+  }
+
+  /* Notch — closed */
+  ::ng-deep .mdc-notched-outline:not(.mdc-notched-outline--notched) .mdc-notched-outline__notch {
+    border-top: 1px solid rgba(0, 0, 0, 0.38) !important;
+  }
+
+  /* Remove subscript gap */
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+    display: none !important;
+  }
+
+  /* Autocomplete dropdown options */
+  ::ng-deep .mat-mdc-option {
+    min-height: 32px !important;
+    font-size: 11px !important;
+  }
+}

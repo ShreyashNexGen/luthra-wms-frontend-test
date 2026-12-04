@@ -1,0 +1,33 @@
+<div class="container-box">
+  <h2 style="text-align: center; padding-bottom: 1rem">Reset Password</h2>
+  <form [formGroup]="pwdForm">
+    <mat-form-field appearance="outline">
+      <mat-label>Enter new Password</mat-label>
+      <input
+        minlength="8"
+        matInput
+        #password
+        placeholder="Enter your new password"
+        formControlName="password"
+        type="{{ hidePassword ? 'password' : 'text' }}"
+      />
+      <button
+        mat-icon-button
+        color="warn"
+        matSuffix
+        (click)="togglePasswordVisibility()"
+      >
+        <mat-icon>{{
+          hidePassword ? "visibility_off" : "visibility"
+        }}</mat-icon>
+      </button>
+    </mat-form-field>
+
+    <div style="display: flex; justify-content: center; gap: 15px">
+      <button mat-raised-button [mat-dialog-close]="false">Cancel</button>
+      <button mat-raised-button color="primary" (click)="submitData()">
+        Change Password
+      </button>
+    </div>
+  </form>
+</div>

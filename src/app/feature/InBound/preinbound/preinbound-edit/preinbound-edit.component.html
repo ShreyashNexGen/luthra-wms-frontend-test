@@ -1,0 +1,176 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+<div class="page-wrapper">
+  <div class="breadcrumb-bar">
+    <nav class="breadcrumb-nav" aria-label="breadcrumb">
+      <div class="breadcrumb-pill" (click)="router.navigate(['/dashboard'])">
+        <i class="ti ti-home"></i><span>Home</span>
+      </div>
+      <span class="breadcrumb-sep">›</span>
+      <div class="breadcrumb-pill" (click)="router.navigate(['/inbound/preinbound'])">
+        <span>Preinbound</span>
+      </div>
+      <span class="breadcrumb-sep">›</span>
+      <div class="breadcrumb-pill active"><span>Edit Order</span></div>
+      <span class="voucher-tag" *ngIf="record">{{ record.voucherNo }}</span>
+    </nav>
+    <div class="action-buttons">
+      <button class="btn-top btn-back" (click)="cancel()"><i class="ti ti-arrow-back"></i> Back</button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-wrap-center">
+    <mat-progress-spinner mode="indeterminate" diameter="30"></mat-progress-spinner>
+    <span>Loading voucher context...</span>
+  </div>
+
+  <div class="content-area" *ngIf="!loading && record">
+    <form [formGroup]="form" (ngSubmit)="submit()" autocomplete="off">
+      <div class="overview-card">
+        <div class="card-top-row">
+          <div class="card-title-block">
+            <h2>Voucher Configuration</h2>
+            <p>Editable fields highlight when changed.</p>
+          </div>
+          <div class="overview-badges">
+            <span class="bdg" [ngClass]="getStatusClass(record.status)"><span class="bdot"></span>{{ record.status }}</span>
+            <span class="bdg" [ngClass]="getTypeClass(record.type)">{{ record.type }}</span>
+          </div>
+        </div>
+        <div class="overview-grid">
+          <div class="field-view-item readonly-field">
+            <span class="fv-label"><i class="ti ti-truck-delivery fv-icon"></i>Inbound Delivery</span>
+            <code class="fv-code">{{ record.inboundDelivery || record.voucherNo }}</code>
+          </div>
+          <div class="field-view-item readonly-field">
+            <span class="fv-label"><i class="ti ti-file-description fv-icon"></i>Material Document</span>
+            <code class="fv-code">{{ record.materialDocument || record.pbNo }}</code>
+          </div>
+          <div class="field-view-item readonly-field" *ngIf="record.salesDocument">
+            <span class="fv-label"><i class="ti ti-file-invoice fv-icon"></i>Sales Document</span>
+            <code class="fv-code">{{ record.salesDocument }}</code>
+          </div>
+          <div class="field-view-item readonly-field" *ngIf="record.supplier">
+            <span class="fv-label"><i class="ti ti-building fv-icon"></i>Supplier</span>
+            <span class="fv-value">{{ record.supplier }}</span>
+          </div>
+          <div class="field-view-item readonly-field">
+            <span class="fv-label"><i class="ti ti-user fv-icon"></i>Created By</span>
+            <span class="fv-value">{{ record.createdBy }}</span>
+          </div>
+          <div class="field-view-item editable-input-cell" [class.cell-dirty]="isHeaderFieldDirty('status')">
+            <span class="fv-label"><i class="ti ti-activity fv-icon"></i>Status *</span>
+            <select formControlName="status" class="edit-dropdown">
+              <option *ngFor="let option of statusOptions" [value]="option.value">{{ option.label }}</option>
+            </select>
+          </div>
+          <div class="field-view-item editable-input-cell" [class.cell-dirty]="isHeaderFieldDirty('orderDate')">
+            <span class="fv-label"><i class="ti ti-calendar fv-icon"></i>Order Date *</span>
+            <input type="date" formControlName="orderDate" class="edit-date-input">
+          </div>
+          <div class="field-view-item editable-input-cell" [class.cell-dirty]="isHeaderFieldDirty('currentStep')">
+            <span class="fv-label"><i class="ti ti-chart-bar fv-icon"></i>Flow Step *</span>
+            <select formControlName="currentStep" class="edit-dropdown">
+              <option *ngFor="let option of stepOptions" [value]="option.value">{{ option.label }}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="th-bar">
+          <div><div class="th-title">Preinbound Details</div></div>
+          <button type="button" class="btn-top btn-add-item" (click)="addDetailRow()">
+            <i class="ti ti-plus"></i> Add Detail Row
+          </button>
+        </div>
+        <div class="table-responsive">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th class="num-col">#</th>
+                <th class="item-col">Item No *</th>
+                <th class="mat-col">Mat No / Description *</th>
+                <th class="desc-col">Short Desc</th>
+                <th class="cat-col">Category</th>
+                <th class="type-col">Mat Type</th>
+                <th class="batch-col">Batch No</th>
+                <th class="qty-col" style="text-align:right;">Received Qty *</th>
+                <th class="qty-col" style="text-align:right;">Qty to ASRS</th>
+                <th class="qty-col" style="text-align:right;">Qty in ASRS</th>
+                <th class="uom-col">UOM</th>
+                <th class="barcode-col">Barcode</th>
+                <th class="action-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody formArrayName="details">
+              <tr *ngIf="details.length === 0">
+                <td colspan="13" class="no-data-cell">No preinbound details.</td>
+              </tr>
+              <tr *ngFor="let row of details.controls; let index = index"
+                  [formGroupName]="index" [class.row-new]="row.get('isNew')?.value">
+                <td class="idx-cell num-col">{{ index + 1 }}</td>
+
+                <td class="item-col input-td" [class.cell-dirty]="isCellDirty(index, 'itemNo')">
+                  <input formControlName="itemNo" class="tbl-form-input text-center text-mono" placeholder="000010">
+                </td>
+
+                <td class="mat-col input-td" [class.cell-dirty]="isCellDirty(index, 'matId')">
+                  <app-material-autocomplete
+                    formControlName="matId"
+                    placeholder="Search Mat No or Description…"
+                    [dirty]="isCellDirty(index, 'matId')"
+                    (materialSelected)="onMaterialSelected(index, $event)">
+                  </app-material-autocomplete>
+                </td>
+
+                <td class="readonly-tbl-cell"
+                    [matTooltip]="row.get('desc')?.value"
+                    matTooltipPosition="above"
+                    [matTooltipDisabled]="!row.get('desc')?.value">{{ row.get('desc')?.value }}</td>
+
+                <td class="cat-col readonly-tbl-cell">
+                  <span class="bdg" *ngIf="hasCategory(row); else noCat"
+                        [matTooltip]="row.get('matCategory')?.value" matTooltipPosition="above">
+                    {{ row.get('matCategory')?.value }}
+                  </span>
+                  <ng-template #noCat><span class="text-muted">—</span></ng-template>
+                </td>
+
+                <td class="readonly-tbl-cell">{{ row.get('matType')?.value }}</td>
+
+                <td class="batch-col input-td" [class.cell-dirty]="isCellDirty(index, 'batchNo')">
+                  <input formControlName="batchNo" class="tbl-form-input text-center text-mono" placeholder="—">
+                </td>
+                <td class="qty-col input-td" [class.cell-dirty]="isCellDirty(index, 'receivedQuantity')">
+                  <input type="number" formControlName="receivedQuantity" class="tbl-form-input text-right text-qty">
+                </td>
+                <td class="qty-col readonly-tbl-cell" style="text-align:right;">{{ row.get('qtyToASRS')?.value }}</td>
+                <td class="qty-col readonly-tbl-cell" style="text-align:right;">{{ row.get('qtyInASRS')?.value }}</td>
+                <td class="uom-col readonly-tbl-cell">{{ row.get('uom')?.value }}</td>
+                <td class="barcode-col readonly-tbl-cell">{{ row.get('barcodeValue')?.value || 'Auto-generated' }}</td>
+                <td class="action-col">
+                  <button type="button" class="actbtn actbtn-delete" matTooltip="Delete this row"
+                          (click)="deleteDetailRow(index)">
+                    <i class="ti ti-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="action-footer-bar">
+        <button type="button" class="footer-btn btn-cancel-action" (click)="cancel()">
+          <i class="ti ti-x"></i> Cancel Changes
+        </button>
+        <button type="submit" class="footer-btn btn-submit-action" [disabled]="saving || !hasChanges">
+          <mat-progress-spinner *ngIf="saving" mode="indeterminate" diameter="14"></mat-progress-spinner>
+          <i *ngIf="!saving" class="ti ti-device-floppy"></i>
+          {{ saving ? 'Saving...' : 'Commit Updates' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

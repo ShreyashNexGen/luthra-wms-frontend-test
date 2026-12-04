@@ -1,0 +1,80 @@
+<div style="display: flex; justify-content: space-between">
+  <div class="messageEntries">{{ message }}</div>
+  <div style="display: flex">
+    <div class="pagination-container">
+      <button
+        mat-icon-button
+        [disabled]="currentPage === 1"
+        (click)="onPageChange(1)"
+        >
+        <mat-icon>first_page</mat-icon>
+      </button>
+      <button
+        mat-icon-button
+        [disabled]="currentPage === 1"
+        (click)="onPageChange(currentPage - 1)"
+        >
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <!-- <button
+      mat-button
+      [disabled]="currentPage === 1"
+      (click)="onPageChange(1)"
+      [ngClass]="{ 'current-page': currentPage === 1 }"
+      >
+      1
+    </button> -->
+    @if (getStartPoint() > 2) {
+      <span class="ellipsis">...</span>
+    }
+    @for (page of range(getStartPoint(), getEndPoint()); track page) {
+      <button
+        mat-button
+        [ngClass]="{ 'current-page': currentPage === page }"
+        [disabled]="currentPage === page"
+        (click)="onPageChange(page)"
+        >
+        {{ page }}
+      </button>
+    }
+    @if (getEndPoint() < lastPage - 1) {
+      <span class="ellipsis">...</span>
+    }
+    <button
+      mat-button
+      [ngClass]="{ 'current-page': currentPage === lastPage }"
+      [disabled]="currentPage === lastPage"
+      (click)="onPageChange(lastPage)"
+      >
+      {{ lastPage }}
+    </button>
+    <button
+      mat-icon-button
+      [disabled]="currentPage === lastPage"
+      (click)="onPageChange(currentPage + 1)"
+      >
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+    <button
+      mat-icon-button
+      [disabled]="currentPage === lastPage"
+      (click)="onPageChange(lastPage)"
+      >
+      <mat-icon>last_page</mat-icon>
+    </button>
+  </div>
+  <div class="go-to-page">
+    <input
+      type="number"
+      [(ngModel)]="pageInput"
+      placeholder="Enter Page"
+      min="1"
+      [max]="lastPage"
+      id="goInput"
+      />
+    <p (click)="goToPage()" class="go" title="Go to page">
+      Go
+    </p>
+  </div>
+</div>
+</div>

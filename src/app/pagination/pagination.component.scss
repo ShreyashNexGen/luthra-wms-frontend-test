@@ -1,0 +1,64 @@
+.pagination-container {
+  display: flex;
+  height: 2.5rem;
+  align-items: center;
+}
+
+.ellipsis {
+  padding: 0 10px;
+}
+
+.messageEntries {
+  font-size: 12px;
+  padding-top: 10px;
+}
+
+.go-to-page {
+  margin-top: 10px;
+  display: flex;
+  gap: 5px;
+  height: 1.5rem;
+  position: relative;
+}
+
+.go-to-page input {
+  width: 95px;
+  padding: 5px; // Add padding for better user experience
+  border: 1px solid #ccc; // Add border for better visibility
+  border-radius: 4px; // Add slight rounding to corners for better aesthetics
+}
+
+button[mat-icon-button]:disabled,
+[mat-button]:disabled {
+  cursor: not-allowed; // Indicate non-clickable button
+  opacity: 0.5; // Reduce opacity for disabled state
+}
+button[mat-icon-button],
+[mat-button] {
+  color: #3f51b5;
+  cursor: pointer;
+}
+button {
+  color: #3f51b5;
+  cursor: pointer;
+}
+
+button.current-page {
+  background-color: #e0e0e0; // Light gray background for the current page button
+  border: 1px solid #3f51b5; // Border to highlight the current page
+  border-radius: 4px; // Rounded corners for better aesthetics
+  padding: 0 10px; // Padding to make it look like a rectangle box
+}
+
+.go {
+  color: blue;
+  text-decoration: underline;
+}
+
+.go:hover {
+  cursor: pointer;
+}
+
+.first-page {
+  border: 1px solid #3f51b5;
+}

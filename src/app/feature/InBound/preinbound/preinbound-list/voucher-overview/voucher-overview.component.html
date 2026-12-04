@@ -1,0 +1,267 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+<div class="page-wrapper">
+
+  <div class="breadcrumb-bar">
+    <nav class="breadcrumb-nav" aria-label="breadcrumb">
+      <div class="breadcrumb-pill" (click)="router.navigate(['/dashboard'])">
+        <i class="ti ti-home"></i><span>Home</span>
+      </div>
+      <span class="breadcrumb-sep">›</span>
+      <div class="breadcrumb-pill" style="cursor: default;">
+        <span>Inbound</span>
+      </div>
+      <span class="breadcrumb-sep">›</span>
+      <div class="breadcrumb-pill" (click)="router.navigate(['/inbound/preinbound'])">
+        <span>Preinbound</span>
+      </div>
+      <span class="breadcrumb-sep">›</span>
+      <div class="breadcrumb-pill active">
+        <span>{{ isPutawayViewMode ? 'Pallet Inventory Blueprint' : 'Voucher Overview' }}</span>
+      </div>
+      <span class="breadcrumb-sep">›</span>
+      <span class="voucher-tag">{{ isPutawayViewMode ? (voucher?.palletCode || ('Pallet #' + voucherId)) : (voucherNo || 'Voucher #' + voucherId) }}</span>
+    </nav>
+
+    <div class="action-buttons">
+      <button class="btn-top btn-print-all" (click)="printAllBarcodes()"
+              [disabled]="dataSource.data.length === 0" *ngIf="!isPutawayViewMode">
+        <i class="ti ti-qrcode"></i> Print All QR
+      </button>
+      <button class="btn-top btn-export" (click)="downloadCSV()">
+        <i class="ti ti-table-export"></i> Export CSV
+      </button>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <div class="overview-card" *ngIf="voucher">
+      <div class="card-top-row">
+        <div class="card-title-block">
+          <h2>{{ isPutawayViewMode ? 'Putaway Overview' : 'Voucher Overview' }}</h2>
+        </div>
+        <div class="overview-badges">
+          <span class="bdg" [ngClass]="getStatusClass(voucher.status)">
+            <span class="bdot"></span>{{ voucher.status }}
+          </span>
+          <span *ngIf="!isPutawayViewMode" class="bdg" [ngClass]="getTypeClass(voucher.type)">{{ voucher.type }}</span>
+          <span *ngIf="!isPutawayViewMode && voucher.currentStep != null" class="bdg flow-step-badge"
+                [style.background]="getStepColor(voucher.currentStep) + '18'"
+                [style.color]="getStepColor(voucher.currentStep)"
+                [style.border-color]="getStepColor(voucher.currentStep) + '40'">
+            <i class="ti ti-chart-dots" style="font-size:12px;"></i>
+            Flow: {{ getStepLabel(voucher.currentStep) }}
+          </span>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <div class="field-view-item" *ngIf="!isPutawayViewMode">
+          <span class="fv-label"><i class="ti ti-truck-delivery fv-icon"></i>Inbound Delivery</span>
+          <code class="fv-code">{{ voucher.inboundDelivery || voucher.voucherNo || '—' }}</code>
+        </div>
+        <div class="field-view-item" *ngIf="isPutawayViewMode">
+          <span class="fv-label"><i class="ti ti-box fv-icon"></i>Pallet Identification Code</span>
+          <code class="fv-code" style="color:#0d9488;">{{ voucher.palletCode || voucher.palletId || '—' }}</code>
+        </div>
+        <div class="field-view-item" *ngIf="isPutawayViewMode">
+          <span class="fv-label"><i class="ti ti-map-pin fv-icon"></i>Storage Location</span>
+          <code class="fv-code">{{ voucher.storageLocation || '—' }}</code>
+          <small *ngIf="voucher.locationId">Location ID: {{ voucher.locationId }}</small>
+        </div>
+        <div class="field-view-item" *ngIf="!isPutawayViewMode">
+          <span class="fv-label"><i class="ti ti-file-description fv-icon"></i>Material Document</span>
+          <code class="fv-code">{{ voucher.materialDocument || voucher.pbNo || '—' }}</code>
+        </div>
+        <div class="field-view-item" *ngIf="!isPutawayViewMode && voucher.salesDocument">
+          <span class="fv-label"><i class="ti ti-file-invoice fv-icon"></i>Sales Document</span>
+          <code class="fv-code">{{ voucher.salesDocument }}</code>
+        </div>
+        <div class="field-view-item" *ngIf="!isPutawayViewMode && voucher.supplier">
+          <span class="fv-label"><i class="ti ti-building fv-icon"></i>Supplier</span>
+          <span  class="fv-code">{{ voucher.supplier }}</span>
+        </div>
+        <div class="field-view-item" *ngIf="!isPutawayViewMode && voucher.manifestQuotation">
+          <span class="fv-label"><i class="ti ti-clipboard-list fv-icon"></i>Manifest Quot.</span>
+          <code class="fv-code">{{ voucher.manifestQuotation }}</code>
+        </div>
+        <div class="field-view-item" *ngIf="!isPutawayViewMode && voucher.monthlyQuotation">
+          <span class="fv-label"><i class="ti ti-calendar-stats fv-icon"></i>Monthly Quot.</span>
+          <code class="fv-code">{{ voucher.monthlyQuotation }}</code>
+        </div>
+        <div class="field-view-item">
+          <span class="fv-label"><i class="ti ti-user fv-icon"></i>Operator</span>
+          <span class="fv-code">{{ voucher.createdBy || '—' }}</span>
+        </div>
+        <div class="field-view-item">
+          <span class="fv-label"><i class="ti ti-calendar fv-icon"></i>{{ isPutawayViewMode ? 'Registration Time' : 'Order Date' }}</span>
+          <span class="fv-value">{{ (isPutawayViewMode ? voucher.createdOn : voucher.orderDate) | date:'dd MMM yyyy HH:mm' }}</span>
+        </div>
+        <div class="field-view-item text-center">
+          <span class="fv-label justify-center">
+            <i class="ti ti-packages fv-icon"></i>
+            {{ isPutawayViewMode ? 'Total Detail Lines' : 'Unique Materials' }}
+          </span>
+          <span class="fv-value highlight-val">{{ totalRecords }}</span>
+        </div>
+        <div class="field-view-item" *ngIf="voucher.remarks">
+          <span class="fv-label"><i class="ti ti-notes fv-icon"></i>Notes</span>
+          <span class="fv-value" style="font-style:italic;">{{ voucher.remarks }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="th-bar">
+        <div>
+          <div class="th-title">
+            {{ isPutawayViewMode ? 'Pallet Materials Details' : 'Preinbound Details' }}
+          </div>
+          <div class="th-meta">{{ message }}</div>
+        </div>
+        <div class="th-bar-right">
+          <div class="inline-search">
+            <i class="ti ti-search"></i>
+            <input type="text" placeholder="Search parameters..." [(ngModel)]="searchQuery" (ngModelChange)="onSearchChange()" />
+            <button *ngIf="searchQuery" class="clear-search" (click)="clearSearch()">
+              <i class="ti ti-x"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th class="chk-col" *ngIf="!isPutawayViewMode">
+                <input type="checkbox" (change)="toggleSelectAll($event)" [checked]="allSelected" />
+              </th>
+              <th class="num-col">#</th>
+              <th class="item-col" *ngIf="!isPutawayViewMode">Item No</th>
+              <th class="mat-col">Mat Code / ID</th>
+              <th class="desc-col">Short Description</th>
+              <th class="cat-col">Category</th>
+              <th class="voucher-col">Delivery / Voucher</th>
+              <th class="batch-col">Batch</th>
+              <th *ngIf="!isPutawayViewMode" class="qc-col">QC Status</th>
+              <th class="qty-col">
+                {{ isPutawayViewMode ? 'Allocated Qty' : 'Quantity' }}
+              </th>
+              <th *ngIf="!isPutawayViewMode" class="qty-col">Qty to ASRS</th>
+              <th *ngIf="!isPutawayViewMode" class="qty-col">Qty in ASRS</th>
+              <th class="uom-col">UOM</th>
+              <th *ngIf="isPutawayViewMode" class="time-col">Scanned At</th>
+              <th *ngIf="!isPutawayViewMode" class="barcode-col">QR Code</th>
+              <th *ngIf="!isPutawayViewMode" class="action-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+
+            <tr *ngIf="isLoading">
+              <td [attr.colspan]="isPutawayViewMode ? 9 : 14" class="no-data-cell">
+                <mat-progress-spinner mode="indeterminate" diameter="24"></mat-progress-spinner>
+              </td>
+            </tr>
+
+            <tr *ngIf="!isLoading && dataSource.data.length === 0">
+              <td [attr.colspan]="isPutawayViewMode ? 9 : 14" class="no-data-cell">
+                <i class="ti ti-inbox" style="font-size:24px; display:block; margin:0 auto 4px;"></i>
+                No explicit inventory dataset lines mapped inside this screen profile
+              </td>
+            </tr>
+
+            <ng-container *ngFor="let row of dataSource.data; let i = index">
+              <tr [class.row-selected]="!isPutawayViewMode && isSelected(row)">
+
+                <td class="chk-col" *ngIf="!isPutawayViewMode">
+                  <input type="checkbox" class="rcb" [checked]="isSelected(row)" (change)="toggleSelect(row)" />
+                </td>
+
+                <td class="num-col" style="color:#94a3b8; font-weight:600;">{{ i + 1 }}</td>
+
+                <td class="item-col" *ngIf="!isPutawayViewMode" style="text-align:center;">
+                  <span style="font-family:monospace; font-weight:600; color:#475569;">{{ row.itemNo || '—' }}</span>
+                </td>
+
+                <td class="mat-col">
+                  <div class="mat-id-wrap">
+                    <span class="id-cell" matTooltip="Click for material details" matTooltipPosition="above">
+                      {{ row.matId || row.materialCode || row.matData?.matNo }}
+                    </span>
+                    <button matTooltip="Click for material details" matTooltipPosition="above" class="btn-info-inline" type="button" (click)="openMatInfoDialog(row)">
+                      <i class="ti ti-info-circle"></i>
+                    </button>
+                  </div>
+                </td>
+
+                <td class="desc-col">
+                  <span class="desc-text" [matTooltip]="row.matData?.desc || ''">
+                    {{ row.matData?.desc || '—' }}
+                  </span>
+                </td>
+
+                <td class="cat-col">
+                  <span class="bdg" *ngIf="row.matData?.matCategory; else noCategory">{{ row.matData?.matCategory }}</span>
+                  <ng-template #noCategory><span style="color:#cbd5e1;">—</span></ng-template>
+                </td>
+
+                <td class="voucher-col">
+                  <code class="voucher-text">
+                    {{ row.voucherNo || voucher.inboundDelivery || voucher.voucherNo || 'Allocation' }}
+                  </code>
+                </td>
+
+                <td class="batch-col"><span class="batch-chip">{{ row.batch || row.batchNo || '—' }}</span></td>
+
+                <td *ngIf="!isPutawayViewMode" class="qc-col">
+                  <span class="bdg" [ngClass]="getQcClass(row.qcStatus)"
+                        [matTooltip]="row.qcRemarks ? ('Remarks: ' + row.qcRemarks) : (row.qcCheckedBy ? ('Checked by ' + row.qcCheckedBy) : '')"
+                        matTooltipPosition="above">
+                    <span class="bdot"></span>{{ getQcLabel(row.qcStatus) }}
+                  </span>
+                </td>
+
+                <td class="qty-col">
+                  <span class="qty-badge" [style.background]="isPutawayViewMode ? '#e0f2fe' : '#f0fdf4'" [style.color]="isPutawayViewMode ? '#0369a1' : '#166534'">
+                    {{ isPutawayViewMode ? row.quantity : (row.quantity != null ? row.quantity : row.receivedQuantity) }}
+                  </span>
+                </td>
+
+                <td *ngIf="!isPutawayViewMode" class="qty-col">{{ row.qtyToASRS }}</td>
+                <td *ngIf="!isPutawayViewMode" class="qty-col">{{ row.qtyInASRS }}</td>
+
+                <td class="uom-col" style="color:#64748b; font-weight:600;">{{ row.unit || row.matData?.uom || '—' }}</td>
+
+                <td *ngIf="isPutawayViewMode" class="time-col" style="font-family:monospace; font-size:11px;">
+                  {{ row.scannedAt | date:'HH:mm:ss' }}
+                </td>
+
+                <td *ngIf="!isPutawayViewMode" class="barcode-col">
+                  <code *ngIf="row.barcodeValue" class="barcode-text">{{ row.barcodeValue }}</code>
+                  <span *ngIf="!row.barcodeValue" style="color:#cbd5e1;">—</span>
+                </td>
+
+                <td *ngIf="!isPutawayViewMode" class="action-col">
+                  <button class="actbtn actbtn-print" [disabled]="!row.barcodeValue" (click)="printBarcode(row)"><i class="ti ti-qrcode"></i></button>
+                </td>
+
+              </tr>
+            </ng-container>
+
+          </tbody>
+        </table>
+      </div>
+
+      <div class="selection-bar" *ngIf="!isPutawayViewMode && selectedRows.size > 0" [@selectionSlide]>
+        <span class="sel-count"><i class="ti ti-checkbox"></i> {{ selectedRows.size }} selected</span>
+        <button class="sel-btn sel-print" (click)="printSelected()"><i class="ti ti-qrcode"></i> Print Selected</button>
+        <button class="sel-btn sel-clear" (click)="clearSelection()"><i class="ti ti-x"></i> Clear</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="qr-print-area" style="display:none;"></div>

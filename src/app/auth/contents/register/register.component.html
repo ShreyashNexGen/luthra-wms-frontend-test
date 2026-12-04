@@ -1,0 +1,77 @@
+<div class="register-header-wrapper">
+  <h2>Create new Account</h2>
+</div>
+<form [formGroup]="registerForm" (ngSubmit)="onRegisterSubmit()">
+  <mat-form-field appearance="outline"  >
+    <mat-label>Username</mat-label>
+    <input formControlName="email" matInput placeholder="Username" />
+    @if (fieldHasError('email')) {
+      <mat-error>
+        {{ getErrorMessage("email") }}
+      </mat-error>
+    }
+  </mat-form-field>
+  <mat-form-field appearance="outline"  >
+    <mat-label>Fullname</mat-label>
+    <input formControlName="fullName" matInput placeholder="Fullname" />
+    @if (fieldHasError('fullName')) {
+      <mat-error>
+        {{ getErrorMessage("fullName") }}
+      </mat-error>
+    }
+  </mat-form-field>
+  <mat-form-field appearance="outline"  >
+    <mat-label>Password</mat-label>
+    <input
+      formControlName="password"
+      matInput
+      placeholder="Password"
+      [type]="showPassword ? 'text' : 'password'"
+      />
+    <!-- SHOW AND HIDE PASSWORD -->
+    <button
+      color="accent"
+      matSuffix
+      mat-icon-button
+      [attr.aria-label]="showPassword ? 'Hide' : 'Show'"
+      (click)="showPassword = !showPassword"
+      type="button"
+      >
+      <mat-icon>{{ showPassword ? "visibility_off" : "visibility" }}</mat-icon>
+    </button>
+    <!-- SHOW AND HIDE PASSWORD -->
+    @if (fieldHasError('password')) {
+      <mat-error>
+        {{ getErrorMessage("password") }}
+      </mat-error>
+    }
+  </mat-form-field>
+  <mat-form-field appearance="outline"  >
+    <mat-label>Password Repeat</mat-label>
+    <input
+      formControlName="passwordConfirm"
+      matInput
+      placeholder="Password Repeat"
+      [type]="showPassword ? 'text' : 'password'"
+      />
+    @if (fieldHasError('passwordConfirm')) {
+      <mat-error>
+        {{ getErrorMessage("passwordConfirm") }}
+      </mat-error>
+    }
+  </mat-form-field>
+
+  <div class="d-flex justify-content-center">
+    <button
+      class="px-5"
+      mat-raised-button
+      color="primary"
+      [disabled]="!registerForm.valid"
+      >
+      Register
+    </button>
+  </div>
+  <div class="navigation-link">
+    <b>Already registered? <a [routerLink]="['/~']">Login here</a></b>
+  </div>
+</form>

@@ -1,0 +1,168 @@
+<div class="page-shell">
+
+  <!-- Header / Action Bar -->
+  <div class="page-header-wrap">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="breadcrumb-bar">
+          <div class="breadcrumb-pill" (click)="onBack()">
+            <mat-icon>home</mat-icon><span>Home</span>
+          </div>
+          <span class="breadcrumb-sep">›</span>
+          <div class="breadcrumb-pill" (click)="onBack()"><span>Material</span></div>
+          <span class="breadcrumb-sep">›</span>
+          <div class="breadcrumb-pill active"><span>Overview</span></div>
+          <ng-container *ngIf="!loading && material">
+            <span class="breadcrumb-sep">›</span>
+            <span class="loc-tag">{{ material.matNo || ('MAT-' + matId) }}</span>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-wrap" *ngIf="loading">
+    <mat-spinner diameter="36"></mat-spinner>
+  </div>
+
+  <div class="content-area" *ngIf="!loading && material">
+
+    <!-- Read-Only Connected Overview Grid -->
+    <div class="overview-card">
+      <div class="card-top-row">
+        <div class="card-title-block">
+          <h2>Material Overview</h2>
+        </div>
+         <div class="page-header-right">
+       <ng-container *ngIf="!loading && material">
+          <span class="status-tag" [ngClass]="material.isActive ? 'status-active' : 'status-inactive'">
+            <mat-icon>{{ material.isActive ? 'check_circle' : 'cancel' }}</mat-icon>
+            {{ material.isActive ? 'Active' : 'Inactive' }}
+          </span>
+          <span class="info-tag">
+            <mat-icon>person</mat-icon>
+            Created by <strong>{{ material.createdBy || 'System' }}</strong>
+          </span>
+        </ng-container>
+        </div>
+      </div>
+
+      <div class="readonly-grid">
+        <div class="ro-item">
+          <span class="ro-label"><mat-icon class="ro-icon">tag</mat-icon>Mat ID</span>
+          <span class="ro-value">{{ material.matId }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label"><mat-icon class="ro-icon">local_shipping</mat-icon>Plant</span>
+          <code class="ro-code">{{ material.plant || '—' }}</code>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label"><mat-icon class="ro-icon">category</mat-icon>Mat Type</span>
+          <span class="ro-value">{{ material.matType || '—' }}</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label"><mat-icon class="ro-icon">straighten</mat-icon>UOM</span>
+          <span class="ro-value">{{ (material.uom | uppercase) || '—' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Description Section -->
+    <div class="view-section">
+      <div class="section-label"><mat-icon>description</mat-icon> Description</div>
+      <div class="desc-box">{{ material.desc || 'No description provided.' }}</div>
+    </div>
+
+    <!-- Additional Details Grid -->
+    <div class="view-section">
+      <div class="section-label"><mat-icon>list_alt</mat-icon> Additional Details</div>
+      <div class="view-grid">
+
+        <div class="view-field">
+          <span class="view-label"><mat-icon>tag</mat-icon>Mat No</span>
+          <span class="view-value" [class.no-value]="!material.matNo">{{ material.matNo || '—' }}</span>
+        </div>
+
+        <div class="view-field">
+          <span class="view-label"><mat-icon>category</mat-icon>Mat Category</span>
+          <span class="view-value" [class.no-value]="!material.matCategory">{{ material.matCategory || '—' }}</span>
+        </div>
+
+        <div class="view-field">
+          <span class="view-label"><mat-icon>assessment</mat-icon>Valuation Type</span>
+          <span class="view-value" [class.no-value]="!material.valuationType">{{ material.valuationType || '—' }}</span>
+        </div>
+
+        <div class="view-field">
+          <span class="view-label"><mat-icon>group_work</mat-icon>Mat Group</span>
+          <span class="view-value" [class.no-value]="!material.matGroup">{{ material.matGroup || '—' }}</span>
+        </div>
+
+        <div class="view-field">
+          <span class="view-label"><mat-icon>shopping_cart</mat-icon>Purchasing Group</span>
+          <span class="view-value" [class.no-value]="!material.purchasingGroup">{{ material.purchasingGroup || '—' }}</span>
+        </div>
+
+        <div class="view-field">
+          <span class="view-label"><mat-icon>sort</mat-icon>ABC Indicator</span>
+          <span class="view-value" [class.no-value]="!material.abcIndicator">{{ material.abcIndicator || '—' }}</span>
+        </div>
+
+        <div class="view-field">
+          <span class="view-label"><mat-icon>inventory_2</mat-icon>MRP Type</span>
+          <span class="view-value" [class.no-value]="!material.mrpType">{{ material.mrpType || '—' }}</span>
+        </div>
+
+        <div class="view-field">
+          <span class="view-label"><mat-icon>class</mat-icon>Valuation Class</span>
+          <span class="view-value" [class.no-value]="!material.valuationClass">{{ material.valuationClass || '—' }}</span>
+        </div>
+
+        <div class="view-field">
+          <span class="view-label"><mat-icon>price_check</mat-icon>Price Control</span>
+          <span class="view-value" [class.no-value]="!material.priceControl">{{ material.priceControl || '—' }}</span>
+        </div>
+
+        <div class="view-field">
+          <span class="view-label"><mat-icon>payments</mat-icon>Unit Rate</span>
+          <span class="view-value" [class.no-value]="material.unitrate === null || material.unitrate === undefined">
+            {{ (material.unitrate === null || material.unitrate === undefined) ? '—' : (material.unitrate | number: '1.2-2') }}
+          </span>
+        </div>
+
+        <div class="view-field">
+          <span class="view-label"><mat-icon>currency_exchange</mat-icon>Currency</span>
+          <span class="view-value" [class.no-value]="!material.currency">{{ material.currency || '—' }}</span>
+        </div>
+
+        <div class="view-field">
+          <span class="view-label"><mat-icon>payments</mat-icon>Price Unit</span>
+          <span class="view-value" [class.no-value]="material.priceUnit === null || material.priceUnit === undefined">
+            {{ (material.priceUnit === null || material.priceUnit === undefined) ? '—' : material.priceUnit }}
+          </span>
+        </div>
+
+        <div class="view-field">
+          <span class="view-label"><mat-icon>numbers</mat-icon>Qty</span>
+          <span class="view-value" [class.no-value]="material.qty === null || material.qty === undefined">
+            {{ (material.qty === null || material.qty === undefined) ? '—' : material.qty }}
+          </span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom Actions Bar -->
+    <div class="bottom-action-bar">
+      <button mat-raised-button type="button" class="btn-secondary" (click)="onBack()">
+        <mat-icon>arrow_back</mat-icon> Back
+      </button>
+      <button mat-raised-button type="button" class="btn-save" (click)="onEdit()">
+        <mat-icon>edit</mat-icon> Edit Material
+      </button>
+    </div>
+
+  </div>
+
+</div>

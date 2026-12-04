@@ -1,0 +1,437 @@
+<div class="wh-page-wrap">
+  <div class="wh-shell">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <div class="top-controls">
+
+        <div class="view-toggle">
+          <button
+            class="vt-btn"
+            [class.vt-active]="viewMode === 'overview'"
+            (click)="setViewMode('overview')">
+            <span class="vt-icon">⊞</span> Overview
+          </button>
+          <button
+            class="vt-btn"
+            [class.vt-active]="viewMode === 'focus'"
+            [disabled]="!focusedStacker"
+            (click)="setViewMode('focus')">
+            <span class="vt-icon">⊡</span> Focus
+          </button>
+        </div>
+
+        <div class="status-summary-strip">
+          <span class="summary-chip summary-total" title="Total locations">
+            <strong>{{ stats.total | number }}</strong> Total
+          </span>
+          <span class="summary-chip leg-occupied" title="Occupied locations">
+            <span class="leg-dot"></span><strong>{{ stats.occupied | number }}</strong> Occupied Loc
+          </span>
+          <span class="summary-chip leg-empty-pallet" title="Empty pallet locations">
+            <span class="leg-dot"></span><strong>{{ stats.emptyPallet | number }}</strong> Empty Pallet
+          </span>
+          <span class="summary-chip leg-reserved" title="Reserved locations">
+            <span class="leg-dot"></span><strong>{{ stats.reserved | number }}</strong> Reserved Loc
+          </span>
+          <span class="summary-chip leg-blocked" title="Blocked locations">
+            <span class="leg-dot"></span><strong>{{ stats.blocked | number }}</strong> Blocked
+          </span>
+          <span class="summary-chip leg-maintenance" title="Maintenance locations">
+            <span class="leg-dot"></span><strong>{{ stats.maintenance | number }}</strong> Maintenance
+          </span>
+          <span class="summary-chip leg-empty" title="Empty locations">
+            <span class="leg-dot"></span><strong>{{ stats.empty | number }}</strong> Empty Loc
+          </span>
+        </div>
+
+        <div class="search-wrap">
+          <input
+            class="search-input"
+            type="text"
+            placeholder="Search e.g. S1-C12-R3-L0-D1"
+            [(ngModel)]="searchQuery"
+            (keyup.enter)="onSearch()" />
+          <button class="search-btn" (click)="onSearch()">Search</button>
+          <button class="search-clear" *ngIf="searchQuery" (click)="clearSearch()">Clear</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrap">
+      <div class="canvas-area">
+
+        <div class="loading-overlay" *ngIf="isLoading">
+          <div class="spinner"></div>
+          <span class="loading-text">{{ loadingMessage }}</span>
+        </div>
+
+        <!-- OVERVIEW MODE -->
+        <div class="overview-grid" *ngIf="viewMode === 'overview'">
+
+          <div
+            class="stacker-overview-card"
+            [ngClass]="'soc-' + stk.id.toLowerCase()"
+            *ngFor="let stk of stackers"
+            (click)="openFocus(stk.id)">
+
+            <div class="soc-header">
+              <div class="soc-badge" [ngClass]="'badge-' + stk.id.toLowerCase()">{{ stk.id }}</div>
+              <div class="soc-meta">
+                <span class="soc-title">Stacker {{ stk.id }}</span>
+                <span class="soc-sub">
+                  {{ stk.leftRacks.length + stk.rightRacks.length }} racks ·
+                  {{ (stk.leftRacks.length + stk.rightRacks.length) * 160 | number }} locations
+                </span>
+              </div>
+              <span class="soc-expand-hint">Click to focus →</span>
+            </div>
+
+            <div class="soc-racks">
+
+              <div class="soc-side-wrap">
+                <div class="soc-side-label">LEFT (L0)</div>
+                <div class="soc-faces-row">
+                  <div class="mini-rack-face" *ngFor="let rf of stk.leftRacks">
+                    <div class="mini-face-lbl">{{ rf.depthLabel }}</div>
+                    <div class="mini-grid" aria-label="Rows shown as vertical strips">
+                      <div class="mini-row-strip" *ngFor="let rowData of rf.locations">
+                        <div
+                          *ngFor="let loc of rowData"
+                          class="mini-cell"
+                          [ngClass]="statusClass(loc.status)">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="soc-aisle-divider">
+                <div class="soc-aisle-line"></div>
+                <span class="soc-aisle-text">AISLE</span>
+                <div class="soc-aisle-line"></div>
+              </div>
+
+              <div class="soc-side-wrap">
+                <div class="soc-side-label">RIGHT (R1)</div>
+                <div class="soc-faces-row">
+                  <div class="mini-rack-face" *ngFor="let rf of stk.rightRacks">
+                    <div class="mini-face-lbl">{{ rf.depthLabel }}</div>
+                    <div class="mini-grid" aria-label="Rows shown as vertical strips">
+                      <div class="mini-row-strip" *ngFor="let rowData of rf.locations">
+                        <div
+                          *ngFor="let loc of rowData"
+                          class="mini-cell"
+                          [ngClass]="statusClass(loc.status)">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="soc-stat-bar">
+              <div class="soc-stat-seg" *ngFor="let seg of getStackerStats(stk)"
+                [ngClass]="seg.cls"
+                [style.flex]="seg.count"
+                [title]="seg.label + ': ' + seg.count">
+              </div>
+            </div>
+
+            <div class="soc-stat-legend">
+              <span *ngFor="let seg of getStackerStats(stk)" class="soc-leg-item">
+                <span class="soc-leg-dot" [ngClass]="seg.cls"></span>
+                {{ seg.count }} {{ seg.label }}
+              </span>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- FOCUS MODE -->
+        <div class="focus-view" *ngIf="viewMode === 'focus' && focusedStacker">
+
+          <div class="focus-breadcrumb">
+            <button class="focus-back-btn" (click)="setViewMode('overview')">
+              ← All Stackers
+            </button>
+            <span class="focus-crumb-sep">/</span>
+            <span class="focus-crumb-current">Stacker {{ focusedStacker }}</span>
+            <div class="focus-stacker-nav">
+              <button
+                class="fsn-btn"
+                *ngFor="let stk of stackers"
+                [class.fsn-active]="focusedStacker === stk.id"
+                (click)="openFocus(stk.id)">
+                {{ stk.id }}
+              </button>
+            </div>
+          </div>
+
+          <div class="focus-canvas-wrap"
+               #focusWrap
+               [class.scrollable]="isZoomedIn()"
+               (scroll)="onCanvasScroll()">
+
+            <div class="focus-zoom-overlay">
+              <span class="focus-zoom-label">Zoom</span>
+              <button class="zoom-btn" (click)="zoomOut()" [disabled]="zoom <= ZOOM_MIN" title="Zoom out">−</button>
+              <span class="zoom-val">{{ zoomPct() }}</span>
+              <button class="zoom-btn" (click)="zoomIn()" [disabled]="zoom >= ZOOM_MAX" title="Zoom in">+</button>
+              <button class="zoom-btn zoom-reset-btn" (click)="zoomReset()" title="Reset zoom">⊙</button>
+            </div>
+
+            <div class="focus-scroll-inner"
+                 [style.width.px]="isZoomedIn() ? getScrollInnerWidth()  : null"
+                 [style.height.px]="isZoomedIn() ? getScrollInnerHeight() : null">
+
+              <div
+                class="focus-canvas-scaler"
+                [class.fit-center]="!isZoomedIn()"
+                [style.transform]="getFitTransform()"
+                [style.left.px]="isZoomedIn() ? getScrollCanvasLeft() : null"
+                [style.top.px]="isZoomedIn() ? getScrollCanvasTop() : null"
+                [style.width.px]="getFocusCanvasNaturalWidth()">
+
+                <ng-container *ngFor="let stk of stackers">
+                  <div
+                    class="focus-stacker-block"
+                    [ngClass]="'stk-' + stk.id.toLowerCase()"
+                    *ngIf="stk.id === focusedStacker">
+
+                    <div class="depth-label-row">
+                      <div class="rack-header-group" [style.width.px]="getRackHeaderGroupWidth(stk.leftRacks.length)">
+                        <div class="rack-header-offset"></div>
+                        <ng-container *ngFor="let rf of stk.leftRacks">
+                          <div class="depth-label" [style.width.px]="getRackGridWidth()">{{ rf.depthLabel }}</div>
+                        </ng-container>
+                      </div>
+                      <div class="aisle-spacer"></div>
+                      <div class="rack-header-group" [style.width.px]="getRackHeaderGroupWidth(stk.rightRacks.length)">
+                        <div class="rack-header-offset"></div>
+                        <ng-container *ngFor="let rf of stk.rightRacks">
+                          <div class="depth-label" [style.width.px]="getRackGridWidth()">{{ rf.depthLabel }}</div>
+                        </ng-container>
+                      </div>
+                    </div>
+
+                    <div class="side-label-row">
+                      <div class="rack-header-group" [style.width.px]="getRackHeaderGroupWidth(stk.leftRacks.length)">
+                        <div class="rack-header-offset"></div>
+                        <div class="side-label" [style.width.px]="getRackBlockWidth(stk.leftRacks.length)">LEFT SIDE (L0)</div>
+                      </div>
+                      <div class="aisle-spacer"></div>
+                      <div class="rack-header-group" [style.width.px]="getRackHeaderGroupWidth(stk.rightRacks.length)">
+                        <div class="rack-header-offset"></div>
+                        <div class="side-label" [style.width.px]="getRackBlockWidth(stk.rightRacks.length)">RIGHT SIDE (R1)</div>
+                      </div>
+                    </div>
+
+                    <div class="faces-row">
+
+                      <div class="rack-face" *ngFor="let rf of stk.leftRacks">
+                        <div class="column-ruler">
+                          <span
+                            *ngFor="let t of colTicks"
+                            [style.top.px]="getColumnTickTop(t)"
+                            class="column-tick">C{{ t }}</span>
+                        </div>
+
+                        <div class="rack-grid vertical-rack-grid">
+                          <div class="row-strip" *ngFor="let rowData of rf.locations; let ri = index">
+                            <span class="row-label">R{{ rowLabels[ri] }}</span>
+                            <div class="cells-wrap vertical-cells-wrap">
+                              <div
+                                *ngFor="let loc of rowData"
+                                class="cell"
+                                 [ngClass]="[statusClass(loc.status), typeClass(loc.type), isHighlighted(loc) ? 'cell-highlight' : '']"
+                                [class.cell-selected]="selectedLocation?.locationCode === loc.locationCode"
+                                (mouseenter)="showTooltip($event, loc)"
+                                (mousemove)="moveTooltip($event)"
+                                (mouseleave)="hideTooltip()"
+                                (click)="selectLocation(loc)">
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="face-label-bar">{{ rf.label }}</div>
+                      </div>
+
+                      <div class="stacker-aisle">
+                        <div class="stacker-id-badge" [ngClass]="'badge-' + stk.id.toLowerCase()">{{ stk.id }}</div>
+                        <div class="aisle-line"></div>
+                        <div class="aisle-arrow">Aisle</div>
+                      </div>
+
+                      <div class="rack-face" *ngFor="let rf of stk.rightRacks">
+                        <div class="column-ruler">
+                          <span
+                            *ngFor="let t of colTicks"
+                            [style.top.px]="getColumnTickTop(t)"
+                            class="column-tick">C{{ t }}</span>
+                        </div>
+
+                        <div class="rack-grid vertical-rack-grid">
+                          <div class="row-strip" *ngFor="let rowData of rf.locations; let ri = index">
+                            <span class="row-label">R{{ rowLabels[ri] }}</span>
+                            <div class="cells-wrap vertical-cells-wrap">
+                              <div
+                                *ngFor="let loc of rowData"
+                                class="cell"
+                                [ngClass]="[statusClass(loc.status), typeClass(loc.type), isHighlighted(loc) ? 'cell-highlight' : '']"
+                                [class.cell-selected]="selectedLocation?.locationCode === loc.locationCode"
+                                (mouseenter)="showTooltip($event, loc)"
+                                (mousemove)="moveTooltip($event)"
+                                (mouseleave)="hideTooltip()"
+                                (click)="selectLocation(loc)">
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="face-label-bar">{{ rf.label }}</div>
+                      </div>
+
+                    </div>
+
+                    <div class="stacker-footer">
+                      <div class="stacker-span-line"></div>
+                      <span class="stacker-footer-label">STACKER {{ stk.id }}</span>
+                      <div class="stacker-span-line"></div>
+                    </div>
+
+                  </div>
+                </ng-container>
+
+              </div>
+            </div>
+          </div>
+
+          <div class="pan-nav-overlay" *ngIf="isZoomedIn()">
+            <div class="pan-nav-pad">
+              <button class="pan-btn pan-up"     (click)="panBy(0, -panStep)"   title="Pan Up">▲</button>
+              <button class="pan-btn pan-left"   (click)="panBy(-panStep, 0)"   title="Pan Left">◀</button>
+              <button class="pan-btn pan-center" (click)="panCenter()"          title="Center">⊙</button>
+              <button class="pan-btn pan-right"  (click)="panBy(panStep, 0)"    title="Pan Right">▶</button>
+              <button class="pan-btn pan-down"   (click)="panBy(0, panStep)"    title="Pan Down">▼</button>
+            </div>
+            <div class="pan-zoom-hint">
+              <span class="pan-zoom-val">{{ zoomPct() }}</span>
+              <span class="pan-scroll-hint">Scroll to navigate · drag supported</span>
+            </div>
+          </div>
+
+          <div class="info-strip">
+            <span class="info-pill">Each Rack: 5 vertical row strips x 32 column sections = 160 Locations</span>
+            <span class="info-pill info-pill-total">Total Racks: 11 (S1:4, S2:4, S3:3) · Total = {{ stats.total | number }}</span>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- LOCATION DETAIL STRIP -->
+    <div class="detail-strip">
+      <div class="detail-strip-head">LOCATION DETAIL</div>
+
+      <ng-container *ngIf="selectedLocation || searchResult; else noDetailStrip">
+        <ng-container *ngTemplateOutlet="detailTpl; context:{ loc: selectedLocation || searchResult }"></ng-container>
+      </ng-container>
+
+      <ng-template #noDetailStrip>
+        <div class="detail-strip-empty">
+          Click a cell or search a location code to see details.
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- TOOLTIP -->
+    <div
+      class="wh-tooltip"
+      *ngIf="tooltip"
+      [style.left.px]="tooltip.x"
+      [style.top.px]="tooltip.y">
+      <div class="tt-code">{{ tooltip.location.locationCode }}</div>
+      <div class="tt-row">
+        <span class="tt-status-dot" [ngClass]="statusClass(tooltip.location.status)"></span>
+        {{ statusLabel(tooltip.location.status) }}
+      </div>
+      <div class="tt-row" *ngIf="tooltip.location.palletId">
+        Pallet: <strong>{{ tooltip.location.palletId }}</strong>
+      </div>
+      <div class="tt-row" *ngIf="tooltip.location.material">
+        Material: <strong>{{ tooltip.location.material }}</strong>
+      </div>
+      <div class="tt-row" *ngIf="tooltip.location.weight">
+        Weight: <strong>{{ tooltip.location.weight }} kg</strong>
+      </div>
+      <div class="tt-row" *ngIf="tooltip.location.type">
+    Type: <strong>{{ tooltip.location.type }}</strong>
+  </div>
+    </div>
+
+    <!-- DETAIL TEMPLATE -->
+    <ng-template #detailTpl let-loc="loc">
+      <div class="strip-det-code" [ngClass]="statusClass(loc.status)">
+        {{ loc.locationCode }}
+      </div>
+      <div class="strip-det-status">
+        <span class="det-status-dot" [ngClass]="statusClass(loc.status)"></span>
+        {{ statusLabel(loc.status) }}
+      </div>
+      <div class="strip-det-item">
+        <span>Stacker</span>
+        <strong>{{ loc.stacker }}</strong>
+      </div>
+      <div class="strip-det-item">
+        <span>Side</span>
+        <strong>{{ loc.side }}</strong>
+      </div>
+      <div class="strip-det-item">
+        <span>Depth</span>
+        <strong>{{ loc.depth }}</strong>
+      </div>
+      <div class="strip-det-item">
+        <span>Row / Col</span>
+        <strong>R{{ loc.row }} / C{{ loc.column }}</strong>
+      </div>
+      <div class="strip-det-item">
+        <span>Pallet Present</span>
+        <strong [class.val-yes]="loc.palletPresent" [class.val-no]="!loc.palletPresent">
+          {{ loc.palletPresent ? 'Yes' : 'No' }}
+        </strong>
+      </div>
+      <div class="strip-det-item">
+        <span>Material Present</span>
+        <strong [class.val-yes]="loc.materialPresent" [class.val-no]="!loc.materialPresent">
+          {{ loc.materialPresent ? 'Yes' : 'No' }}
+        </strong>
+      </div>
+      <div class="strip-det-item" *ngIf="loc.palletId">
+        <span>Pallet ID</span>
+        <strong>{{ loc.palletId }}</strong>
+      </div>
+      <div class="strip-det-item" *ngIf="loc.material">
+        <span>Material</span>
+        <strong>{{ loc.material }}</strong>
+      </div>
+      <div class="strip-det-item" *ngIf="loc.weight">
+        <span>Weight</span>
+        <strong>{{ loc.weight }} kg</strong>
+      </div>
+      <div class="strip-det-item" *ngIf="loc.type">
+    <span>Type</span>
+    <strong>{{ loc.type }}</strong>
+  </div>
+    </ng-template>
+
+  </div>
+</div>

@@ -1,0 +1,716 @@
+/* ========================= PAGE OVERALL SHELL ========================= */
+.page-shell {
+  padding: 0;
+  min-height: 100%;
+  background: #f4f6f9;
+}
+
+.content {
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ========================= HEADER STRIP ========================= */
+.page-header-wrap {
+  background: #eef3f8;
+  border-bottom: 1px solid #d7e2ee;
+  padding: 4px 16px;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+}
+
+.page-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.page-header-left,
+.page-header-right {
+  display: flex;
+  align-items: center;
+}
+
+.page-header-right {
+  gap: 8px;
+}
+
+/* ========================= BREADCRUMB ========================= */
+.breadcrumb-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.breadcrumb-pill {
+  background: #1976d2;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(25, 118, 210, 0.18);
+  transition: background 0.15s, box-shadow 0.15s;
+
+  &:hover,
+  &.active {
+    background: #1565c0;
+    color: #fff;
+  }
+
+  &.active {
+    cursor: default;
+  }
+
+  mat-icon {
+    font-size: 13px;
+    width: 13px;
+    height: 13px;
+    line-height: 13px;
+  }
+}
+
+.breadcrumb-sep {
+  font-size: 14px;
+  color: #64748b;
+  font-weight: 700;
+}
+
+/* ========================= ACTION UTILITIES ========================= */
+.btn-top {
+  height: 26px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.15s;
+
+  &:hover {
+    opacity: 0.88;
+  }
+
+  i {
+    font-size: 12px;
+  }
+}
+
+.btn-add { background: #1976d2; color: #fff; }
+.btn-download { background: #43a047; color: #fff; }
+.btn-filter { background: #e2b018; color: #1f2937; }
+
+/* ========================= PIPELINE WIDGET ========================= */
+.pipeline-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 10px 16px;
+}
+
+.pipeline-lbl {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.pipe-row {
+  display: flex;
+  align-items: center;
+}
+
+/* No horizontal padding here anymore — that was eating into the connector
+   line and making it look broken between steps. All padding now lives on
+   .pstep-meta-wrap below the line instead. */
+.pstep {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 4px 0 2px;
+
+  &:hover .pdot {
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.04);
+  }
+}
+
+/* Click-to-filter no longer paints a background box behind the active step —
+   the dot + label color change is enough signal. */
+
+.pstep-top {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.pline {
+  flex: 1;
+  height: 2px;
+  border-radius: 1px;
+  background: #e2e8f0;
+  transition: background 0.25s;
+}
+
+.pdot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 2px solid #e2e8f0;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  color: #94a3b8;
+  transition: all 0.25s;
+}
+
+.pstep-meta-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+}
+
+.pstep-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pstep-icon-box {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s, color 0.2s;
+
+  i { font-size: 12px; }
+}
+
+.pstep-name {
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+  transition: color 0.2s;
+  line-height: 1.2;
+}
+
+.pstep-cnt {
+  font-size: 9px;
+  color: #94a3b8;
+  transition: color 0.2s;
+  line-height: 1.1;
+}
+
+
+/* ========================= ADVANCED SEARCH FILTER BAR ========================= */
+.filter-bar {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 8px 12px;
+  display: grid;
+  grid-template-columns: 2fr repeat(4, 1fr) auto auto;
+  gap: 8px;
+  align-items: end;
+
+  .filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .filter-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  input, select {
+    width: 100%;
+    height: 26px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #fff;
+    padding: 0 8px;
+    font-size: 11px;
+    color: #334155;
+    outline: none;
+
+    &:focus {
+      border-color: #1976d2;
+      box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.08);
+    }
+  }
+}
+
+.fbtn {
+  height: 26px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  white-space: nowrap;
+  transition: opacity 0.15s;
+
+  &:hover { opacity: 0.88; }
+}
+
+.fbtn-search { background: #1976d2; color: #fff; }
+.fbtn-reset {
+  background: #fff;
+  color: #64748b;
+  border: 1px solid #cbd5e1;
+}
+
+/* ========================= CONTENT GRID TABLE CARD ========================= */
+.table-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  overflow: hidden;
+  padding: 0;
+}
+
+.th-bar {
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fbff;
+}
+
+.th-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #1565c0;
+}
+
+.th-meta {
+  font-size: 10px;
+  color: #94a3b8;
+  margin-top: 0px;
+}
+
+.show-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: #64748b;
+
+  select {
+    height: 22px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 0 2px;
+    font-size: 10px;
+    background: #fff;
+    outline: none;
+  }
+}
+
+/* ========================= STRUCTURED DATA TABLE ========================= */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tbl {
+  width: 100%;
+  min-width: 960px;
+  border-collapse: collapse;
+  font-size: 11px;
+
+  th {
+    padding: 6px 12px;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    color: #1e293b;
+    background: #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 4px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+    color: #334155;
+    height: 32px;
+  }
+
+  tr:hover td { background: #f8fafc; }
+  tr.row-complete td { background: #f0fdf4; }
+}
+
+.header-checkbox, .rcb {
+  width: 13px;
+  height: 13px;
+  cursor: pointer;
+}
+
+.id-cell {
+  font-weight: 700;
+  color: #2563eb;
+  cursor: pointer;
+  &:hover { text-decoration: underline; }
+}
+
+.voucher-chip, .pb-chip {
+  display: inline-block;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: monospace;
+  cursor: pointer;
+}
+
+.meta-txt-cell {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.mf { display: inline-flex; align-items: center; }
+.msl { width: 8px; height: 2px; background: #e2e8f0; }
+.ms {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  font-size: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #e2e8f0;
+  background: #fff;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.bdg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  line-height: 1.2;
+
+  &.bdg-inprog { background: #fef3c7; color: #92400e; }
+  &.bdg-done { background: #d1fae5; color: #065f46; }
+  &.bdg-hold { background: #fce7f3; color: #9d174d; }
+  &.bdg-po { background: #ede9fe; color: #4c1d95; }
+  &.bdg-sto { background: #dbeafe; color: #1e3a8a; }
+}
+
+.bdot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.act-cell { display: flex; align-items: center; gap: 4px; }
+.actbtn {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #64748b;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+
+  &:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+    border-color: #94a3b8;
+  }
+
+  i {
+    font-size: 12px !important;
+  }
+}
+
+.actbtn-blue {
+  color: #2563eb !important;
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  &:hover { background: #dbeafe !important; color: #1d4ed8 !important; }
+}
+
+.actbtn-red {
+  &:hover { border-color: #fca5a5; color: #dc2626; background: #fef2f2; }
+}
+
+.no-data-cell {
+  text-align: center;
+  padding: 20px !important;
+  color: #94a3b8;
+}
+
+/* ========================= SYSTEM RESPONSIVENESS TIER ========================= */
+@media (max-width: 1100px) {
+  .filter-bar { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .filter-bar { grid-template-columns: 1fr; }
+  .pipe-row { flex-wrap: wrap; }
+  .pstep { flex: 1 1 45%; }
+}
+.pstep {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 4px 0 2px;
+
+  &:hover .pdot {
+    transform: scale(1.25);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--step-color) 18%, transparent);
+    border-color: var(--step-color);
+  }
+
+  // Selected step stays visually "popped" even without hover
+  &.active .pdot {
+    transform: scale(1.2);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--step-color) 20%, transparent);
+  }
+}
+
+.pdot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 2px solid #e2e8f0;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  color: #94a3b8;
+  transition: all 0.25s;
+}
+
+// meta-wrap no longer has any hover background — plain, static
+.pstep-meta-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+}
+.status-checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+
+  .chk-label {
+    font-weight: 700;
+    color: #475569;
+    margin-right: 2px;
+  }
+
+  .chk-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    user-select: none;
+    color: #334155;
+
+    input[type="checkbox"] {
+      cursor: pointer;
+      accent-color: #2563eb;
+    }
+  }
+}
+/* ========================= CUSTOM MULTI-SELECT DROPDOWN ========================= */
+.custom-dropdown-container {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+
+  .dropdown-trigger-btn {
+    width: 100%;
+    height: 26px; /* Matches exact height of neighboring inputs */
+    padding: 0 8px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    font-size: 11px;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.15s ease;
+
+    &:hover {
+      border-color: #94a3b8;
+    }
+
+    &:focus,
+    &.open {
+      border-color: #1976d2;
+      box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.08);
+    }
+
+    span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+
+    i {
+      font-size: 11px;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+  }
+
+  /* DROPDOWN OVERLAY MENU */
+  .dropdown-overlay {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 1000;
+    min-width: 180px; /* Increased to prevent text clipping */
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+    padding: 6px 0;
+    animation: dropdownFadeIn 0.15s ease-out;
+
+    .dropdown-header {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      padding: 4px 12px 6px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .dropdown-menu-list {
+      display: flex;
+      flex-direction: column;
+      padding: 4px 0;
+    }
+
+    .dropdown-item-chk {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      font-size: 11px;
+      color: #334155;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap; /* Prevents text from wrapping into two lines */
+      transition: background 0.12s ease;
+
+      &:hover {
+        background: #f8fafc;
+        color: #0f172a;
+      }
+
+      /* Native Checkbox Formatting */
+      input[type="checkbox"] {
+        width: 14px;
+        height: 14px;
+        margin: 0;
+        cursor: pointer;
+        accent-color: #1976d2;
+        border-radius: 3px;
+        flex-shrink: 0;
+      }
+
+      span {
+        line-height: 1;
+      }
+    }
+  }
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* Entry Badges inside Table */
+.bdg-manual {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.bdg-sysgen {
+  background: #f3e8ff;
+  color: #6b21a8;
+  border: 1px solid #e9d5ff;
+}

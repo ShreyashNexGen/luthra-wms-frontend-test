@@ -18,6 +18,7 @@ import { MatTooltipModule }            from '@angular/material/tooltip';
 import { Subject, takeUntil } from 'rxjs';
 
 import { PreinboundService, CreatePreinboundDto } from '@core/services/auth/preinbound.service';
+import { PreinboundEntry } from '../preinbound.model';
 import { MaterialAutocompleteComponent } from 'src/app/shared/material-autocomplete/material-autocomplete.component';
 import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 
@@ -189,6 +190,7 @@ export class PreinboundAddComponent implements OnInit, OnDestroy {
       materialDocument:  formVal.materialDocument?.trim(),
       inboundDelivery:   formVal.inboundDelivery?.trim(),
       supplier:          formVal.supplier?.trim(),
+      entry:             PreinboundEntry.SYSTEM_GEN,
       materialDetails:   validRows,
     };
 

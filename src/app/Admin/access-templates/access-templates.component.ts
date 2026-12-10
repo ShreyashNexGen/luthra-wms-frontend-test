@@ -14,9 +14,10 @@ import { MatSelect } from '@angular/material/select';
 import { MatOption } from '@angular/material/autocomplete';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 import { NgClass, SlicePipe, TitleCasePipe } from '@angular/common';
 import { PaginationComponent } from '../../pagination/pagination.component';
-
+import { Title } from '@angular/platform-browser';
 export interface SendDataDto {
   page: number;
   limit: number;
@@ -26,9 +27,14 @@ export interface SendDataDto {
     selector: 'app-access-templates',
     templateUrl: './access-templates.component.html',
     styleUrls: ['./access-templates.component.scss'],
-    imports: [MatCard, ReactiveFormsModule, MatFormField, MatLabel, MatInput, TrimInputDirective, MatSelect, MatOption, MatButton, MatIcon, FormsModule, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, NgClass, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, PaginationComponent, SlicePipe, TitleCasePipe]
+    imports: [BreadcrumbHeaderComponent, MatCard, ReactiveFormsModule, MatFormField, MatLabel, MatInput, TrimInputDirective, MatSelect, MatOption, MatButton, MatIcon, FormsModule, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, NgClass, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, PaginationComponent, SlicePipe, TitleCasePipe]
 })
 export class AccessTemplatesComponent implements OnInit {
+  readonly breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Home', icon: 'home', route: '/dashboard' },
+    { label: 'Admin' },
+    { label: 'Access Templates', active: true },
+  ];
   accessForm: FormGroup;
 
   typeOptions = [
@@ -57,7 +63,8 @@ export class AccessTemplatesComponent implements OnInit {
     private pdfTemplatesService: PdfTemplatesService,
     private paginationService: PaginationService,
     private snackBar: MatSnackBar,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private title: Title
   ) {
     this.accessForm = this.fb.group({
       name: [''],
@@ -66,6 +73,7 @@ export class AccessTemplatesComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.title.setTitle('Admin/Access Templates');
     this.fetchData();
   }
 

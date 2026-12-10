@@ -2,34 +2,11 @@
 
 <div class="page-shell">
 
-  <div class="page-header-wrap">
-    <div class="page-header">
-      <div class="page-header-left">
-        <div class="breadcrumb-bar">
-          <div class="breadcrumb-pill">
-            <mat-icon>home</mat-icon><span>Home</span>
-          </div>
-          <span class="breadcrumb-sep">›</span>
-          <div class="breadcrumb-pill" style="cursor: default;">
-            <span>Inbound</span>
-          </div>
-          <span class="breadcrumb-sep">›</span>
-          <div class="breadcrumb-pill" (click)="cancel()">
-            <span>Preinbound</span>
-          </div>
-          <span class="breadcrumb-sep">›</span>
-          <div class="breadcrumb-pill active">
-            <span>New Order</span>
-          </div>
-        </div>
-      </div>
-      <div class="page-header-right">
-        <button mat-flat-button class="btn-top btn-secondary" (click)="cancel()">
-          <mat-icon>arrow_back</mat-icon> Back
-        </button>
-      </div>
-    </div>
-  </div>
+  <app-breadcrumb-header [items]="breadcrumbs">
+    <button mat-flat-button class="btn-top btn-secondary" (click)="cancel()">
+      <mat-icon>arrow_back</mat-icon> Back
+    </button>
+  </app-breadcrumb-header>
 
   <div class="content-area">
 

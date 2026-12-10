@@ -1,23 +1,9 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
 
-<div class="page-wrapper">
-  <div class="breadcrumb-bar">
-    <nav class="breadcrumb-nav" aria-label="breadcrumb">
-      <div class="breadcrumb-pill" (click)="router.navigate(['/dashboard'])">
-        <i class="ti ti-home"></i><span>Home</span>
-      </div>
-      <span class="breadcrumb-sep">›</span>
-      <div class="breadcrumb-pill" (click)="router.navigate(['/inbound/preinbound'])">
-        <span>Preinbound</span>
-      </div>
-      <span class="breadcrumb-sep">›</span>
-      <div class="breadcrumb-pill active"><span>Edit Order</span></div>
-      <span class="voucher-tag" *ngIf="record">{{ record.voucherNo }}</span>
-    </nav>
-    <div class="action-buttons">
-      <button class="btn-top btn-back" (click)="cancel()"><i class="ti ti-arrow-back"></i> Back</button>
-    </div>
-  </div>
+<div class="page-shell">
+  <app-breadcrumb-header [items]="breadcrumbs" [tag]="record?.inboundDelivery">
+    <button class="btn-top btn-back" (click)="cancel()"><i class="ti ti-arrow-back"></i> Back</button>
+  </app-breadcrumb-header>
 
   <div *ngIf="loading" class="loading-wrap-center">
     <mat-progress-spinner mode="indeterminate" diameter="30"></mat-progress-spinner>
@@ -40,11 +26,11 @@
         <div class="overview-grid">
           <div class="field-view-item readonly-field">
             <span class="fv-label"><i class="ti ti-truck-delivery fv-icon"></i>Inbound Delivery</span>
-            <code class="fv-code">{{ record.inboundDelivery || record.voucherNo }}</code>
+            <code class="fv-code">{{ record.inboundDelivery || '—' }}</code>
           </div>
           <div class="field-view-item readonly-field">
             <span class="fv-label"><i class="ti ti-file-description fv-icon"></i>Material Document</span>
-            <code class="fv-code">{{ record.materialDocument || record.pbNo }}</code>
+            <code class="fv-code">{{ record.materialDocument || '—' }}</code>
           </div>
           <div class="field-view-item readonly-field" *ngIf="record.salesDocument">
             <span class="fv-label"><i class="ti ti-file-invoice fv-icon"></i>Sales Document</span>
@@ -64,9 +50,9 @@
               <option *ngFor="let option of statusOptions" [value]="option.value">{{ option.label }}</option>
             </select>
           </div>
-          <div class="field-view-item editable-input-cell" [class.cell-dirty]="isHeaderFieldDirty('orderDate')">
-            <span class="fv-label"><i class="ti ti-calendar fv-icon"></i>Order Date *</span>
-            <input type="date" formControlName="orderDate" class="edit-date-input">
+          <div class="field-view-item readonly-field">
+            <span class="fv-label"><i class="ti ti-calendar fv-icon"></i>Created On</span>
+            <span class="fv-value">{{ record.createdOn | date:'dd MMM yyyy' }}</span>
           </div>
           <div class="field-view-item editable-input-cell" [class.cell-dirty]="isHeaderFieldDirty('currentStep')">
             <span class="fv-label"><i class="ti ti-chart-bar fv-icon"></i>Flow Step *</span>
@@ -93,7 +79,6 @@
                 <th class="mat-col">Mat No / Description *</th>
                 <th class="desc-col">Short Desc</th>
                 <th class="cat-col">Category</th>
-                <th class="type-col">Mat Type</th>
                 <th class="batch-col">Batch No</th>
                 <th class="qty-col" style="text-align:right;">Received Qty *</th>
                 <th class="qty-col" style="text-align:right;">Qty to ASRS</th>
@@ -105,7 +90,7 @@
             </thead>
             <tbody formArrayName="details">
               <tr *ngIf="details.length === 0">
-                <td colspan="13" class="no-data-cell">No preinbound details.</td>
+                <td colspan="12" class="no-data-cell">No preinbound details.</td>
               </tr>
               <tr *ngFor="let row of details.controls; let index = index"
                   [formGroupName]="index" [class.row-new]="row.get('isNew')?.value">
@@ -124,7 +109,7 @@
                   </app-material-autocomplete>
                 </td>
 
-                <td class="readonly-tbl-cell"
+                <td class="desc-col readonly-tbl-cell"
                     [matTooltip]="row.get('desc')?.value"
                     matTooltipPosition="above"
                     [matTooltipDisabled]="!row.get('desc')?.value">{{ row.get('desc')?.value }}</td>
@@ -136,8 +121,6 @@
                   </span>
                   <ng-template #noCat><span class="text-muted">—</span></ng-template>
                 </td>
-
-                <td class="readonly-tbl-cell">{{ row.get('matType')?.value }}</td>
 
                 <td class="batch-col input-td" [class.cell-dirty]="isCellDirty(index, 'batchNo')">
                   <input formControlName="batchNo" class="tbl-form-input text-center text-mono" placeholder="—">

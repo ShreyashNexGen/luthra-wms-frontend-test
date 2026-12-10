@@ -2,37 +2,18 @@
 
 <div class="page-shell">
 
-  <div class="page-header-wrap">
-    <div class="page-header">
-      <div class="page-header-left">
-        <div class="breadcrumb-bar">
-          <div class="breadcrumb-pill" (click)="router.navigate(['/dashboard'])">
-            <mat-icon>home</mat-icon><span>Home</span>
-          </div>
-          <span class="breadcrumb-sep">›</span>
-          <div class="breadcrumb-pill" style="cursor: default;">
-            <span>Inbound</span>
-          </div>
-          <span class="breadcrumb-sep">›</span>
-          <div class="breadcrumb-pill active">
-            <span>Preinbound</span>
-          </div>
-        </div>
-      </div>
-      <div class="page-header-right">
-        <button class="btn-top btn-add" (click)="openAddPage()" *ngIf="activeStep === 0">
-          <i class="ti ti-plus"></i> New Order
-        </button>
-        <button class="btn-top btn-download" (click)="downloadCSV()">
-          <i class="ti ti-download"></i> Export
-        </button>
-        <button class="btn-top btn-filter" (click)="toggleFilters()">
-          <i class="ti ti-filter"></i>
-          {{ showFilters ? 'Hide Filters' : 'Show Filters' }}
-        </button>
-      </div>
-    </div>
-  </div>
+  <app-breadcrumb-header [items]="breadcrumbs">
+    <button class="btn-top btn-add" (click)="openAddPage()" *ngIf="activeStep === 0">
+      <i class="ti ti-plus"></i> New Order
+    </button>
+    <button class="btn-top btn-download" (click)="downloadCSV()">
+      <i class="ti ti-download"></i> Export
+    </button>
+    <button class="btn-top btn-filter" (click)="toggleFilters()">
+      <i class="ti ti-filter"></i>
+      {{ showFilters ? 'Hide Filters' : 'Show Filters' }}
+    </button>
+  </app-breadcrumb-header>
 
   <div class="content">
 
@@ -120,15 +101,6 @@
     </div>
   </div>
 
-  <!-- Document Type Filter (Steps 0/1/2 — preinbound_details-driven) -->
-  <div class="filter-field" *ngIf="activeStep < 3">
-    <label class="filter-label">Type</label>
-    <select [(ngModel)]="filters.type">
-      <option value="">All types</option>
-      <option *ngFor="let t of typeOptions" [value]="t.value">{{ t.label }}</option>
-    </select>
-  </div>
-
   <!-- Entry Mode Filter (Steps 0/1/2) -->
   <div class="filter-field" *ngIf="activeStep < 3">
     <label class="filter-label">Entry Mode</label>
@@ -145,8 +117,8 @@
   </div>
 
   <div class="filter-field">
-    <label class="filter-label">{{ activeStep < 3 ? 'Order Date' : 'Execution Date' }}</label>
-    <input type="date" [(ngModel)]="filters.orderDate" />
+    <label class="filter-label">{{ activeStep < 3 ? 'Created Date' : 'Execution Date' }}</label>
+    <input type="date" [(ngModel)]="filters.createdDate" />
   </div>
 
   <button class="fbtn fbtn-search" (click)="onSearch()">
@@ -159,20 +131,7 @@
 
     <div class="table-card">
       <div class="th-bar">
-        <div>
-          <div class="th-title" [style.color]="pipelineSteps[activeStep].color">
-            {{ pipelineSteps[activeStep].name }} Operations Dashboard
-          </div>
-        </div>
-
-        <div style="display:flex; align-items:center; gap:14px;">
-          <button *ngIf="activeStep === 2 || activeStep === 3"
-                  class="btn-top"
-                  style="background:#2563eb; color:#fff; height:24px; font-size:10px; border-radius:4px; padding:0 10px;"
-                  (click)="router.navigate(['/inbound/initiate-putaway'])">
-            <i class="ti ti-scan" style="font-size:12px;"></i> Initiate Putaway Orders
-          </button>
-
+        <div class="th-bar-left">
           <div class="show-row">
             Show
             <select [(ngModel)]="pageSize" (change)="onPageSizeChange()">
@@ -181,8 +140,21 @@
               <option [value]="50">50</option>
               <option [value]="100">100</option>
             </select>
-            rows
+            entries
           </div>
+        </div>
+
+        <div class="th-title" [style.color]="pipelineSteps[activeStep].color">
+          {{ pipelineSteps[activeStep].name }} Operations Dashboard
+        </div>
+
+        <div class="th-bar-right">
+          <button *ngIf="activeStep === 2 || activeStep === 3"
+                  class="btn-top"
+                  style="background:#2563eb; color:#fff; height:24px; font-size:10px; border-radius:4px; padding:0 10px;"
+                  (click)="router.navigate(['/inbound/initiate-putaway'])">
+            <i class="ti ti-scan" style="font-size:12px;"></i> Initiate Putaway Orders
+          </button>
         </div>
       </div>
 
@@ -191,28 +163,26 @@
           <thead>
             <tr>
               <th>{{ activeStep < 3 ? 'Preinbound ID' : 'Inbound ID' }}</th>
-              <th>{{ activeStep < 3 ? 'Delivery' : 'Pallet ID' }}</th>
+              <th>{{ activeStep < 3 ? 'Inbound Delivery' : 'Pallet ID' }}</th>
               <th *ngIf="activeStep >= 3">Storage Location</th>
               <th *ngIf="activeStep < 3">Material Doc</th>
-              <th>Document Type</th>
               <th *ngIf="activeStep < 3">Entry Mode</th>
               <th>Execution Status</th>
-              <th>{{ activeStep < 2 ? 'Received Qty' : (activeStep === 2 ? 'Remaining Qty' : 'Vouchers Mixed') }}</th>
-              <th>Queue State</th>
+              <th class="text-center">{{ activeStep < 2 ? 'Received Qty' : (activeStep === 2 ? 'Remaining Qty' : 'Vouchers Mixed') }}</th>
               <th>Created By</th>
-              <th>{{ activeStep < 3 ? 'Order Date' : 'Execution Date' }}</th>
-              <th>Actions</th>
+              <th>{{ activeStep < 3 ? 'Created On' : 'Execution Date' }}</th>
+              <th class="text-center">Actions</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngIf="isLoading">
-              <td [attr.colspan]="activeStep < 3 ? 11 : 10" class="no-data-cell">
+              <td [attr.colspan]="activeStep < 3 ? 9 : 8" class="no-data-cell">
                 <mat-progress-spinner mode="indeterminate" diameter="32"></mat-progress-spinner>
               </td>
             </tr>
 
             <tr *ngIf="!isLoading && dataSource.data.length === 0">
-              <td [attr.colspan]="activeStep < 3 ? 11 : 10" class="no-data-cell">
+              <td [attr.colspan]="activeStep < 3 ? 9 : 8" class="no-data-cell">
                 <i class="ti ti-inbox" style="font-size:28px; display:block; margin:0 auto 8px;"></i>
                 No explicit tracking lines mapped into this workstation view.
               </td>
@@ -229,23 +199,18 @@
               <td>
                 <span class="voucher-chip" [style.background]="activeStep >= 3 ? '#f1f5f9' : '#eff6ff'" (click)="navigateToOverview(row)">
                   <i *ngIf="activeStep >= 3" class="ti ti-box" style="margin-right:4px; font-size:12px; vertical-align:middle;"></i>
-                  {{ activeStep < 3 ? (row.inboundDelivery || row.voucherNo) : (row.palletCode || row.palletId) }}
+                  {{ activeStep < 3 ? (row.inboundDelivery || '—') : (row.palletCode || row.palletId) }}
                 </span>
               </td>
 
               <td *ngIf="activeStep < 3">
-                <span class="pb-chip" (click)="navigateToOverview(row)">{{ row.materialDocument || row.pbNo || '—' }}</span>
+                <span class="pb-chip" (click)="navigateToOverview(row)">{{ row.materialDocument || '—' }}</span>
               </td>
 
               <td *ngIf="activeStep >= 3">
                 <code class="loc-code">{{ row.storageLocation || '—' }}</code>
               </td>
 
-              <td>
-                <span class="bdg" [ngClass]="getTypeClass(activeStep < 3 ? row.type : (row.aggregatedTypes || 'MIXED'))">
-                  {{ activeStep < 3 ? row.type : (row.aggregatedTypes || 'MIXED') }}
-                </span>
-              </td>
               <td *ngIf="activeStep < 3">
                  <span class="bdg" [ngClass]="getEntryClass(row.entry)">
                   <i class="ti" [ngClass]="row.entry === 'System_Gen' ? 'ti-cpu' : 'ti-hand-click'" style="font-size: 11px;"></i>
@@ -259,34 +224,24 @@
                 </span>
               </td>
 
-              <td style="text-align:center;">
-                <span *ngIf="activeStep < 3" class="qty-badge" style="padding:4px 10px; border-radius:4px; font-weight:700; font-size:11px;">
+              <td class="text-center">
+                <span *ngIf="activeStep < 3" class="qty-badge">
                   {{ activeStep < 2 ? (row.receivedQuantity ?? 0) : (row.remainingQuantity ?? 0) }}
                 </span>
-                <span *ngIf="activeStep >= 3" class="qty-badge" style="padding:4px 10px; border-radius:4px; font-weight:700; font-size:11px; background:#f0fdf4; color:#166534;">
-                  <i class="ti ti-git-branch" style="font-size:12px; margin-right:3px; vertical-align:middle;"></i>
+                <span *ngIf="activeStep >= 3" class="qty-badge qty-badge-mixed">
+                  <i class="ti ti-git-branch" style="font-size:12px;"></i>
                   {{ row.uniqueVouchersCount ?? 1 }} Orders
-                </span>
-              </td>
-
-              <td>
-                <span class="bdg" [style.color]="pipelineSteps[activeStep].color">
-                  {{ activeStep === 0 ? 'Source Record'
-                    : activeStep === 1 ? 'Under Inspection'
-                    : activeStep === 2 ? 'Awaiting Allocation'
-                    : activeStep === 3 ? 'Awaiting Finalization'
-                    : 'Finalized' }}
                 </span>
               </td>
 
               <td class="meta-txt-cell">{{ row.createdBy }}</td>
               <td class="meta-txt-cell" style="white-space:nowrap;">
-                {{ (activeStep < 3 ? row.orderDate : row.createdOn) | date:'dd MMM yyyy' }}
+                {{ row.createdOn | date:'dd MMM yyyy' }}
               </td>
 
               <td>
                 <div class="act-cell">
-                  <button *ngIf="activeStep === 0 && row.currentStep === InboundStep.PREINBOUND"
+                  <button *ngIf="activeStep === 0 && (row.stageOrder === InboundStep.PREINBOUND || row.stageCode === 'PREINBOUND')"
                           class="actbtn"
                           style="color:#0d9488 !important; background:#f0fdf4 !important; border-color:#99f6e4 !important;"
                           matTooltip="Send to Quality Check"
@@ -294,7 +249,7 @@
                     <i class="ti ti-player-play" style="font-size:14px;"></i>
                   </button>
 
-                  <button *ngIf="activeStep === 1 && row.currentStep === InboundStep.QUALITY_CHECK"
+                  <button *ngIf="activeStep === 1 && (row.stageOrder === InboundStep.QUALITY_CHECK || row.stageCode === 'QUALITY_CHECK')"
                           class="actbtn"
                           style="color:#d97706 !important; background:#fffbeb !important; border-color:#fde68a !important;"
                           matTooltip="Open Quality Check"
@@ -324,12 +279,8 @@
                     <i class="ti ti-edit" style="font-size:14px;"></i>
                   </button>
 
-                  <button *ngIf="activeStep < 3" class="actbtn actbtn-red" matTooltip="Delete" (click)="deleteRecord(row)">
-                    <i class="ti ti-trash" style="font-size:14px;"></i>
-                  </button>
-
-                  <button *ngIf="activeStep === 3" class="actbtn actbtn-red" matTooltip="Delete Putaway" (click)="deletePutaway(row)">
-                    <i class="ti ti-trash" style="font-size:14px;"></i>
+                  <button *ngIf="activeStep <= 3" class="actbtn actbtn-print" matTooltip="Print QR" (click)="printRowQR(row)">
+                    <i class="ti ti-qrcode" style="font-size:14px;"></i>
                   </button>
                 </div>
               </td>
@@ -338,13 +289,84 @@
         </table>
       </div>
 
-      <app-pagination
-        [currentPage]="currentPage"
-        [lastPage]="totalPages"
-        [message]="message"
-        (pageChanged)="goToPage($event)">
-      </app-pagination>
+      <div class="table-footer">
+        <app-pagination
+          [currentPage]="currentPage"
+          [lastPage]="totalPages"
+          [message]="message"
+          (pageChanged)="goToPage($event)">
+        </app-pagination>
+      </div>
     </div>
 
+  </div>
+</div>
+
+<!-- Assign Quality Check Inspector Modal -->
+<div class="qc-modal-backdrop" *ngIf="isQcAssignModalOpen" (click)="closeQcAssignModal()">
+  <div class="qc-modal-card" (click)="$event.stopPropagation()">
+    <div class="qc-modal-header">
+      <div class="qc-modal-header-left">
+        <div class="qc-modal-icon">
+          <i class="ti ti-user-check"></i>
+        </div>
+        <div>
+          <div class="qc-modal-title">Assign Quality Check Inspector</div>
+          <div class="qc-modal-subtitle">Select an active inspector to move this order to Quality Check</div>
+        </div>
+      </div>
+      <button type="button" class="qc-modal-close" (click)="closeQcAssignModal()" [disabled]="isSendingToQc" aria-label="Close">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>
+
+    <div class="qc-modal-body">
+      <div class="qc-voucher-summary">
+        <div class="qc-summary-item">
+          <span class="qc-summary-label">Inbound Delivery</span>
+          <span class="qc-summary-val">{{ qcAssignRow?.inboundDelivery || ('#' + qcAssignRow?.preinboundId) }}</span>
+        </div>
+        <div class="qc-summary-item">
+          <span class="qc-summary-label">Material Doc</span>
+          <span class="qc-summary-val">{{ qcAssignRow?.materialDocument || '—' }}</span>
+        </div>
+        <div class="qc-summary-item">
+          <span class="qc-summary-label">Received Qty</span>
+          <span class="qc-summary-val">{{ qcAssignRow?.receivedQuantity ?? 0 }}</span>
+        </div>
+      </div>
+
+      <div class="qc-form-group">
+        <label class="qc-form-label" for="qc-inspector-select">
+          Quality Check Inspector <span class="req">*</span>
+        </label>
+        <select
+          id="qc-inspector-select"
+          class="qc-modal-select"
+          [(ngModel)]="selectedQcUserId"
+          [disabled]="loadingQcUsers || isSendingToQc">
+          <option [ngValue]="null">
+            {{ loadingQcUsers ? 'Loading active QC inspectors...' : '-- Select Quality Check Inspector --' }}
+          </option>
+          <option *ngFor="let u of activeQcUsers" [ngValue]="u.qcUserId">
+            {{ u.name }} ({{ u.username }}){{ u.remarks ? ' — ' + u.remarks : '' }}
+          </option>
+        </select>
+        <div class="qc-form-hint" *ngIf="!loadingQcUsers && activeQcUsers.length === 0">
+          <i class="ti ti-alert-circle"></i>
+          No active Quality Check Users found. Add one under Admin &gt; Master Table &gt; Quality Check User.
+        </div>
+      </div>
+    </div>
+
+    <div class="qc-modal-footer">
+      <button type="button" class="qc-btn-cancel" (click)="closeQcAssignModal()" [disabled]="isSendingToQc">
+        Cancel
+      </button>
+      <button type="button" class="qc-btn-submit" (click)="confirmSendToQualityCheck()" [disabled]="isSendingToQc || !selectedQcUserId">
+        <i class="ti ti-check" *ngIf="!isSendingToQc"></i>
+        <span>{{ isSendingToQc ? 'Sending...' : 'Okay & Send to Quality Check' }}</span>
+      </button>
+    </div>
   </div>
 </div>

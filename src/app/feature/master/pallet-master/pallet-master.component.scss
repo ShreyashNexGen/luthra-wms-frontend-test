@@ -21,30 +21,6 @@
 }
 .page-header-left { display: flex; align-items: center; }
 
-/* ========================= BREADCRUMB ========================= */
-.breadcrumb-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.breadcrumb-pill {
-  background: #1976d2;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
-  cursor: pointer;
-  &.active { background: #1565c0; cursor: default; }
-  mat-icon { font-size: 13px; width: 13px; height: 13px; line-height: 13px; }
-}
-.breadcrumb-sep { font-size: 16px; color: #5f6b7a; font-weight: 700; }
-
 /* ========================= TOP BUTTONS ========================= */
 .page-header-right {
   display: flex;

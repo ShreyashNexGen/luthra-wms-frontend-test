@@ -16,14 +16,20 @@ import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, Ma
 import { MatIcon } from '@angular/material/icon';
 import { PaginationComponent } from '../../pagination/pagination.component';
 import { SlicePipe } from '@angular/common';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 
 @Component({
     selector: 'app-assign-role',
     templateUrl: './assign-role.component.html',
     styleUrls: ['./assign-role.component.scss'],
-    imports: [MatCard, MatFormField, MatLabel, MatInput, ReactiveFormsModule, FormsModule, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, PaginationComponent, SlicePipe]
+    imports: [MatCard, MatFormField, MatLabel, MatInput, ReactiveFormsModule, FormsModule, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, PaginationComponent, SlicePipe, BreadcrumbHeaderComponent]
 })
 export class AssignRoleComponent implements OnInit {
+  readonly breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Home', icon: 'home', route: '/dashboard' },
+    { label: 'Admin' },
+    { label: 'Assign Role', active: true },
+  ];
   public userData: any[] = [];
   public sendingData: object = { userRole: '', role: '' };
   public currentPage = 1;
@@ -51,7 +57,7 @@ export class AssignRoleComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.title.setTitle('Assign Role');
+    this.title.setTitle('Admin/Assign Role');
     this.getUsersApi();
     this.setupSearch();
   }

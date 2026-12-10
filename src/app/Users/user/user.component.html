@@ -1,9 +1,9 @@
-<div style="display: flex; justify-content: space-between">
-  <h2>Admin > Users</h2>
-  <button mat-raised-button (click)="openAddEmpForm()" color="primary">
-    Add New Employee <mat-icon>person_add</mat-icon>
-  </button>
-</div>
+<div class="page-shell">
+  <app-breadcrumb-header [items]="breadcrumbs">
+    <button mat-raised-button (click)="openAddEmpForm()" color="primary">
+      Add New Employee <mat-icon>person_add</mat-icon>
+    </button>
+  </app-breadcrumb-header>
 
 <mat-card class="container-box">
   <div style="background-color: #fafafa; padding: 5px; height: 4.5rem">
@@ -20,11 +20,11 @@
     </mat-form-field>
   </div>
 
-  <div style="display: flex; justify-content: space-between">
-    <div style="display: flex; margin-top: 5px; height: 2.5rem">
-      <h4 style="margin: 5px 5px 0px 0px">Show</h4>
+  <div class="admin-toolbar-row" style="display: flex; justify-content: space-between; align-items: center; margin: 6px 0;">
+    <div style="display: flex; align-items: center; gap: 6px;">
+      <span>Show</span>
       <select
-        style="height: 35px"
+        class="admin-entries-select"
         (change)="page()"
         [(ngModel)]="selectedValue"
         >
@@ -33,19 +33,18 @@
         <option (click)="page()" value="50">50</option>
         <option (click)="page()" value="100">100</option>
       </select>
-      <h3 style="margin: 0 5px 16px; padding-top: 5px">entries</h3>
+      <span>entries</span>
     </div>
-    <div>
-      <h4 style="padding-top: 0.4rem">
+    <div class="admin-user-counts">
+      <span>
         Total Users:
-        <span style="color: #1a43bf; font-size: 15px; font-weight: bolder">{{
-          totalUsers
-        }}</span>
-        &nbsp; Active Users:
-        <span style="color: #2b9002; font-size: 15px; font-weight: bolder">{{
-          activeUsers
-        }}</span>
-      </h4>
+        <strong style="color: #1a43bf;">{{ totalUsers }}</strong>
+      </span>
+      &nbsp;&nbsp;
+      <span>
+        Active Users:
+        <strong style="color: #2b9002;">{{ activeUsers }}</strong>
+      </span>
     </div>
   </div>
 
@@ -140,3 +139,4 @@
         ></app-pagination>
       </div>
     </mat-card>
+</div>

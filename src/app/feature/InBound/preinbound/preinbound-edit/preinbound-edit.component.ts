@@ -11,10 +11,12 @@ import {
   VoucherDetail,
   VoucherOverviewService,
 } from 'src/app/core/services/auth/voucher-overview.service';
-import { InboundStep, PreinboundDetail, PreinboundStatus, PreinboundType } from '../preinbound.model';
+import { PreinboundService } from 'src/app/core/services/auth/preinbound.service';
+import { AsrsStage, InboundStep, PreinboundDetail, PreinboundStatus } from '../preinbound.model';
 import { MaterialAutocompleteComponent } from '@shared/material-autocomplete/material-autocomplete.component';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 import { Material } from '@core/services/auth/material.service';
-
+import { Title } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-preinbound-edit',
@@ -22,7 +24,7 @@ import { Material } from '@core/services/auth/material.service';
   imports: [
     CommonModule, ReactiveFormsModule, FormsModule, RouterModule,
     MatProgressSpinnerModule, MatTooltipModule, MatSnackBarModule,
-    MaterialAutocompleteComponent,
+    MaterialAutocompleteComponent, BreadcrumbHeaderComponent,
   ],
   templateUrl: './preinbound-edit.component.html',
   styleUrls: ['./preinbound-edit.component.scss'],
@@ -45,38 +47,46 @@ export class PreinboundEditComponent implements OnInit, OnDestroy {
     { label: 'Cancelled',        value: PreinboundStatus.CANCELLED        },
     { label: 'NG Quality',       value: PreinboundStatus.NG_QUALITY       },
   ];
-  stepOptions = [
-    { label: 'Preinbound',    value: InboundStep.PREINBOUND    },
-    { label: 'Quality Check', value: InboundStep.QUALITY_CHECK },
-    { label: 'Palletization', value: InboundStep.PALLETIZATION },
-    { label: 'Putaway',       value: InboundStep.PUTAWAY       },
-    { label: 'Summary',       value: InboundStep.SUMMARY       },
+  stepOptions: Array<{ label: string; value: number }> = [
+    { label: 'Preinbound',    value: 1 },
+    { label: 'Quality Check', value: 2 },
+    { label: 'Palletization', value: 3 },
+    { label: 'Putaway',       value: 4 },
+    { label: 'Summary',       value: 5 },
   ];
-  PreinboundType = PreinboundType;
   PreinboundStatus = PreinboundStatus;
   private destroy$ = new Subject<void>();
 
   constructor(
     private fb: FormBuilder,
     private svc: VoucherOverviewService,
+    private preinboundSvc: PreinboundService,
     private snack: MatSnackBar,
     public router: Router,
     private route: ActivatedRoute,
+    private title: Title,
   ) {}
 
   ngOnInit(): void {
+    this.title.setTitle('Edit Preinbound Order');
     const id = Number(this.route.snapshot.paramMap.get('id'));
+    this.preinboundSvc.getStages().pipe(takeUntil(this.destroy$)).subscribe({
+      next: (stages: AsrsStage[]) => {
+        if (Array.isArray(stages) && stages.length > 0) {
+          this.stepOptions = stages.map((s) => ({ label: s.stageName, value: s.stageId }));
+        }
+      },
+      error: () => {},
+    });
     this.form = this.fb.group({
       status: ['', Validators.required],
-      orderDate: ['', Validators.required],
       currentStep: [null, Validators.required],
       details: this.fb.array([]),
     });
     this.svc.getVoucherOverview(id).pipe(takeUntil(this.destroy$)).subscribe({
       next: (record) => {
         this.record = record;
-        const orderDate = record.orderDate ? new Date(record.orderDate).toISOString().substring(0, 10) : '';
-        this.initialHeaderValues = { status: record.status, orderDate, currentStep: record.currentStep };
+        this.initialHeaderValues = { status: record.status, currentStep: record.currentStep };
         this.form.patchValue(this.initialHeaderValues);
         for (const detail of record.preinboundDetails || []) {
           this.initialDetailsMap.set(detail.preinboundDetailId, {
@@ -123,7 +133,6 @@ export class PreinboundEditComponent implements OnInit, OnDestroy {
       matNo: [detail?.matData?.matNo || ''],
       desc: [detail?.matData?.desc || '—'],
       matCategory: [detail?.matData?.matCategory || '—'],
-      matType: [detail?.matData?.matType || '—'],
       uom: [detail?.unit || detail?.matData?.uom || '—'],
       batchNo: [detail?.batchNo || ''],
       receivedQuantity: [detail?.receivedQuantity || 0, [Validators.required, Validators.min(0.001)]],
@@ -155,7 +164,6 @@ export class PreinboundEditComponent implements OnInit, OnDestroy {
         matNo: material?.matNo || '',
         desc: material?.desc || '—',
         matCategory: material?.matCategory || '—',
-        matType: material?.matType || '—',
         uom: material?.uom || '—',
       },
       { emitEvent: false },
@@ -183,7 +191,7 @@ export class PreinboundEditComponent implements OnInit, OnDestroy {
   }
 
   get hasChanges(): boolean {
-    if (['status', 'orderDate', 'currentStep'].some((name) => this.isHeaderFieldDirty(name))) return true;
+    if (['status', 'currentStep'].some((name) => this.isHeaderFieldDirty(name))) return true;
     if (this.deletedDetailIds.length) return true;
     return this.details.controls.some((row, index) =>
       row.get('isNew')?.value ||
@@ -199,7 +207,6 @@ export class PreinboundEditComponent implements OnInit, OnDestroy {
     this.saving = true;
     const payload: UpdateVoucherOverviewPayload = {};
     if (this.isHeaderFieldDirty('status')) payload.status = this.form.get('status')?.value;
-    if (this.isHeaderFieldDirty('orderDate')) payload.orderDate = this.form.get('orderDate')?.value;
     if (this.isHeaderFieldDirty('currentStep')) payload.currentStep = this.form.get('currentStep')?.value;
 
     const create: any[] = [];
@@ -260,9 +267,16 @@ export class PreinboundEditComponent implements OnInit, OnDestroy {
     return 'bdg-inprog';
   }
 
-  getTypeClass(type: string): string {
-    return type === PreinboundType.PO ? 'bdg-po' : 'bdg-sto';
+  getTypeClass(_type?: string): string {
+    return 'bdg-sto';
   }
+
+  readonly breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Home', icon: 'home', route: '/dashboard' },
+    { label: 'Inbound', route: '/inbound/preinbound' },
+    { label: 'Preinbound', route: '/inbound/preinbound' },
+    { label: 'Edit Order', active: true },
+  ];
 
   cancel(): void {
     this.router.navigate(['/inbound/preinbound']);

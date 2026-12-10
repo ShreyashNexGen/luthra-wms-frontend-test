@@ -1,0 +1,189 @@
+<div class="page-shell">
+  <app-breadcrumb-header [items]="breadcrumbs">
+    <button mat-raised-button color="primary" (click)="openAddModal()">
+      Add Quality Check User
+    </button>
+  </app-breadcrumb-header>
+
+<mat-card class="container-box">
+  <div style="background-color: #fafafa; padding: 5px; height: 4.5rem">
+    <div class="sub_breadcrumb">Search Quality Check Users</div>
+    <div class="filter-row">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Search for User Name, Username, Email</mat-label>
+        <input
+          matInput
+          [(ngModel)]="search"
+          (keyup.enter)="onSearch()"
+          placeholder="Enter Name, Username or Email"
+        />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="status-field">
+        <mat-label>Status</mat-label>
+        <mat-select [(ngModel)]="statusFilter" (selectionChange)="onSearch()">
+          <mat-option value="">All</mat-option>
+          <mat-option value="true">Active</mat-option>
+          <mat-option value="false">Inactive</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div style="display: flex; margin-top: 5px; height: 2.5rem">
+    <h4 style="margin: 5px 5px 0px 0px">Show</h4>
+    <select style="height: 35px" [(ngModel)]="pageSize" (change)="onPageSizeChange()">
+      <option value="10">10</option>
+      <option value="25">25</option>
+      <option value="50">50</option>
+      <option value="100">100</option>
+    </select>
+    <h3 style="margin: 0 5px 16px; padding-top: 5px">entries</h3>
+  </div>
+
+  <table mat-table class="mat-elevation-z8" [dataSource]="dataSource">
+    <ng-container matColumnDef="S.No.">
+      <th mat-header-cell *matHeaderCellDef style="text-align: center">Sr No.</th>
+      <td mat-cell style="text-align: center" *matCellDef="let element; let i = index">
+        {{ getRowSerial(i) }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="Name">
+      <th mat-header-cell *matHeaderCellDef>Name</th>
+      <td mat-cell *matCellDef="let element" style="text-align: left">
+        {{ element.name || '-' }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="Username">
+      <th mat-header-cell *matHeaderCellDef>Username</th>
+      <td mat-cell *matCellDef="let element">{{ element.username || '-' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="Email">
+      <th mat-header-cell *matHeaderCellDef>Email</th>
+      <td mat-cell *matCellDef="let element" style="text-align: left">
+        {{ element.email || '-' }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="Mobile">
+      <th mat-header-cell *matHeaderCellDef>Mobile</th>
+      <td mat-cell *matCellDef="let element">{{ element.mobile || '-' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="Remarks">
+      <th mat-header-cell *matHeaderCellDef>Remarks</th>
+      <td mat-cell *matCellDef="let element" style="text-align: left">
+        {{ element.remarks || '-' }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="Status">
+      <th mat-header-cell *matHeaderCellDef>Status</th>
+      <td mat-cell *matCellDef="let element">
+        <span [class]="element.isActive ? 'status-active' : 'status-inactive'">
+          {{ element.isActive ? 'Active' : 'Inactive' }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="Action">
+      <th mat-header-cell *matHeaderCellDef>Action</th>
+      <td mat-cell *matCellDef="let element">
+        <mat-icon
+          (click)="openEditModal(element)"
+          color="primary"
+          matTooltip="Edit"
+          style="font-size: 20px; cursor: pointer; margin-right: 6px"
+        >edit</mat-icon>
+        <mat-icon
+          (click)="deleteRow(element)"
+          color="warn"
+          matTooltip="Delete"
+          style="font-size: 20px; cursor: pointer"
+        >delete</mat-icon>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+  </table>
+
+  <div *ngIf="!isLoading && dataSource.data.length === 0" class="empty-msg">
+    No Quality Check Users found.
+  </div>
+
+  <app-pagination
+    [message]="message"
+    [currentPage]="currentPage"
+    [lastPage]="totalPages"
+    (pageChanged)="goToPage($event)"
+  ></app-pagination>
+</mat-card>
+</div>
+
+<!-- Add / Edit Modal -->
+<div class="modal-backdrop" *ngIf="isModalOpen" (click)="closeModal()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">
+        {{ editingRow ? 'Edit Quality Check User' : 'Add Quality Check User' }}
+      </div>
+      <button type="button" class="modal-close" (click)="closeModal()" [disabled]="isSaving">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-group" *ngIf="!editingRow">
+        <label class="form-label">System User *</label>
+        <select class="form-control" [(ngModel)]="formData.userId" [disabled]="loadingUsers || isSaving">
+          <option [ngValue]="null">
+            {{ loadingUsers ? 'Loading users...' : '-- Select User --' }}
+          </option>
+          <option *ngFor="let u of systemUsers" [ngValue]="u.id">
+            {{ u.name }} ({{ u.username }})
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group" *ngIf="editingRow">
+        <label class="form-label">System User</label>
+        <input
+          type="text"
+          class="form-control"
+          [value]="editingRow.name + ' (' + editingRow.username + ')'"
+          disabled
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Remarks</label>
+        <input
+          type="text"
+          class="form-control"
+          maxlength="255"
+          placeholder="e.g. Senior QC Inspector"
+          [(ngModel)]="formData.remarks"
+          [disabled]="isSaving"
+        />
+      </div>
+
+      <div class="form-group form-check-row">
+        <label class="check-label">
+          <input type="checkbox" [(ngModel)]="formData.isActive" [disabled]="isSaving" />
+          <span>Active</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button mat-stroked-button type="button" (click)="closeModal()" [disabled]="isSaving">
+        Cancel
+      </button>
+      <button mat-raised-button color="primary" type="button" (click)="saveModal()" [disabled]="isSaving">
+        {{ isSaving ? 'Saving...' : (editingRow ? 'Update' : 'Create') }}
+      </button>
+    </div>
+  </div>
+</div>

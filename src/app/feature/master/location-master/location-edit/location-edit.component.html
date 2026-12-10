@@ -1,30 +1,18 @@
 <div class="page-shell">
 
   <!-- Header -->
-  <div class="page-header-wrap">
-    <div class="page-header">
-      <div class="page-header-left">
-        <div class="breadcrumb-bar">
-          <div class="breadcrumb-pill" (click)="goBack()"><mat-icon>home</mat-icon><span>Home</span></div>
-          <span class="breadcrumb-sep">›</span>
-          <div class="breadcrumb-pill" (click)="goBack()"><span>Locations</span></div>
-          <span class="breadcrumb-sep">›</span>
-          <div class="breadcrumb-pill active"><span>Edit</span></div>
-          <span class="breadcrumb-sep">›</span>
-          <span class="loc-tag">{{ location?.locationCode || ('ID #' + locationId) }}</span>
-        </div>
-      </div>
-      <div class="page-header-right">
-        <button mat-raised-button class="btn-top btn-secondary" (click)="goBack()">
-          <mat-icon>arrow_back</mat-icon> Back
-        </button>
-        <button mat-raised-button class="btn-top btn-save" [disabled]="!canSave" (click)="onSave()">
-          <mat-icon>{{ isSaving ? 'hourglass_top' : 'save' }}</mat-icon>
-          {{ isSaving ? 'Saving...' : 'Save Changes' }}
-        </button>
-      </div>
-    </div>
-  </div>
+  <app-breadcrumb-header
+    [items]="breadcrumbs"
+    [tag]="location?.locationCode || ('ID #' + locationId)"
+  >
+    <button mat-raised-button class="btn-top btn-secondary" (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon> Back
+    </button>
+    <button mat-raised-button class="btn-top btn-save" [disabled]="!canSave" (click)="onSave()">
+      <mat-icon>{{ isSaving ? 'hourglass_top' : 'save' }}</mat-icon>
+      {{ isSaving ? 'Saving...' : 'Save Changes' }}
+    </button>
+  </app-breadcrumb-header>
 
   <!-- Loading -->
   <div class="loading-wrap" *ngIf="isLoading">

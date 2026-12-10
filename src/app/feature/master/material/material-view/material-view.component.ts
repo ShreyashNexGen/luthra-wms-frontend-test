@@ -9,6 +9,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { Material, MaterialService } from '@core/services/auth/material.service';
 
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 @Component({
   selector: 'app-material-view',
   standalone: true,
@@ -20,11 +21,17 @@ import { Material, MaterialService } from '@core/services/auth/material.service'
     MatIconModule,
     MatSnackBarModule,
     MatProgressSpinnerModule,
+    BreadcrumbHeaderComponent,
   ],
   templateUrl: './material-view.component.html',
   styleUrls: ['./material-view.component.scss'],
 })
 export class MaterialViewComponent implements OnInit {
+  readonly breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Home', icon: 'home', onClick: () => this.onBack() },
+    { label: 'Material', onClick: () => this.onBack() },
+    { label: 'Overview', active: true },
+  ];
   matId!: number;
   material: Material | null = null;
   loading = true;

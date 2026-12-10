@@ -26,6 +26,7 @@ import {
 import { MaterialDeleteConfirmComponent } from './material-delete-confirm/material-delete-confirm.component';
 import { Title } from '@angular/platform-browser';
 import { MaterialCategoryOption, MATERIAL_CATEGORY_OPTIONS } from '@core/services/auth/material.service';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 @Component({
   selector: 'app-material',
   standalone: true,
@@ -33,6 +34,7 @@ import { MaterialCategoryOption, MATERIAL_CATEGORY_OPTIONS } from '@core/service
     CommonModule,
     FormsModule,
     RouterModule,
+    BreadcrumbHeaderComponent,
     MatTableModule,
     MatSortModule,
     MatButtonModule,
@@ -62,6 +64,11 @@ import { MaterialCategoryOption, MATERIAL_CATEGORY_OPTIONS } from '@core/service
   ],
 })
 export class MaterialComponent implements OnInit, AfterViewInit, OnDestroy {
+  readonly breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Home', icon: 'home', route: '/home' },
+    { label: 'Master', route: '/master' },
+    { label: 'Material', active: true },
+  ];
 
   // ─── Table Columns ───────────────────────────────────────────
   displayedColumns: string[] = [

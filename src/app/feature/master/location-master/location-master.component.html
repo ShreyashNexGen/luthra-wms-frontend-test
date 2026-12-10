@@ -1,28 +1,15 @@
 <div class="page-shell">
 
   <!-- Header -->
-  <div class="page-header-wrap">
-    <div class="page-header">
-      <div class="page-header-left">
-        <div class="breadcrumb-bar">
-          <div class="breadcrumb-pill">
-            <mat-icon>home</mat-icon><span>Home</span>
-          </div>
-          <span class="breadcrumb-sep">›</span>
-          <div class="breadcrumb-pill active"><span>Locations</span></div>
-        </div>
-      </div>
-      <div class="page-header-right">
-        <button mat-flat-button class="btn-top btn-download" (click)="downloadCSV()">
-          <mat-icon>download</mat-icon> Download
-        </button>
-        <button mat-flat-button class="btn-top btn-filter" (click)="toggleFilters()">
-          <mat-icon>filter_list</mat-icon>
-          {{ showFilters ? 'Hide Filters' : 'Show Filters' }}
-        </button>
-      </div>
-    </div>
-  </div>
+  <app-breadcrumb-header [items]="breadcrumbs">
+    <button mat-flat-button class="btn-top btn-download" (click)="downloadCSV()">
+      <mat-icon>download</mat-icon> Download
+    </button>
+    <button mat-flat-button class="btn-top btn-filter" (click)="toggleFilters()">
+      <mat-icon>filter_list</mat-icon>
+      {{ showFilters ? 'Hide Filters' : 'Show Filters' }}
+    </button>
+  </app-breadcrumb-header>
 
 <!-- Stats Strip -->
 <div class="stats-strip">

@@ -16,7 +16,7 @@ export interface MatInfoLineData {
   qtyInASRS?: number;
   qcStatus?: string;
   batchNo?: string;
-  voucherNo?: string;
+  inboundDelivery?: string;
 }
 
 export interface MatInfoDialogData {

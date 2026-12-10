@@ -18,6 +18,7 @@ import {
   UpdateLocationPayload,
 } from '@core/services/auth/locations.service';
 import { Title } from '@angular/platform-browser';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 @Component({
   selector: 'app-location-edit',
   standalone: true,
@@ -26,11 +27,17 @@ import { Title } from '@angular/platform-browser';
     MatButtonModule, MatIconModule, MatInputModule,
     MatSelectModule, MatFormFieldModule, MatSnackBarModule,
     MatProgressSpinnerModule, MatCardModule, MatChipsModule, MatTooltipModule,
+    BreadcrumbHeaderComponent,
   ],
   templateUrl: './location-edit.component.html',
   styleUrls: ['./location-edit.component.scss'],
 })
 export class LocationEditComponent implements OnInit, OnDestroy {
+  readonly breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Home', icon: 'home', onClick: () => this.goBack() },
+    { label: 'Locations', onClick: () => this.goBack() },
+    { label: 'Edit', active: true },
+  ];
   locationId!: number;
   location: Location | null = null;
   isLoading = false;

@@ -9,13 +9,15 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Subject, of, catchError, debounceTime, distinctUntilChanged, switchMap, takeUntil } from 'rxjs';
 import { PreinboundService } from 'src/app/core/services/auth/preinbound.service';
 import { Location, LocationService, LocationStatus } from 'src/app/core/services/auth/locations.service';
+import { InboundStep } from '../../preinbound.model';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 
 @Component({
   selector: 'app-putaway-edit',
   standalone: true,
   imports: [
     CommonModule, FormsModule, ReactiveFormsModule, OverlayModule, MatProgressSpinnerModule,
-    MatSnackBarModule, MatTooltipModule,
+    MatSnackBarModule, MatTooltipModule, BreadcrumbHeaderComponent,
   ],
   templateUrl: './putaway-edit.component.html',
   styleUrls: ['../../preinbound-edit/preinbound-edit.component.scss'],
@@ -133,7 +135,7 @@ export class PutawayEditComponent implements OnInit, OnDestroy {
       inboundDetailId: [detail.inboundDetailId],
       preinboundDetailId: [detail.preinboundDetailId],
       matId: [detail.matId],
-      voucherNo: [detail.voucherNo],
+      inboundDelivery: [detail.inboundDelivery],
       desc: [detail.matData?.desc || '—'],
       uom: [detail.matData?.uom || '—'],
       batchNo: [detail.batchNo || ''],
@@ -251,6 +253,14 @@ export class PutawayEditComponent implements OnInit, OnDestroy {
         },
       });
   }
+
+  readonly breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Home', icon: 'home', route: '/dashboard' },
+    { label: 'Inbound', route: '/inbound/preinbound', queryParams: { step: InboundStep.PREINBOUND } },
+    { label: 'Preinbound', route: '/inbound/preinbound', queryParams: { step: InboundStep.PREINBOUND } },
+    { label: 'Putaway', route: '/inbound/preinbound', queryParams: { step: InboundStep.PUTAWAY } },
+    { label: 'Edit Putaway', active: true },
+  ];
 
   cancel(): void {
     this.router.navigate(['/inbound/preinbound']);

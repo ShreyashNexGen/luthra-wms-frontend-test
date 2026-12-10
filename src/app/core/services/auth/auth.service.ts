@@ -138,6 +138,12 @@ export class AuthService {
         );
         return { success: true, data: userResponse.data };
       }
+
+      throw new Error(
+        userResponse?.error?.message?.message ||
+          userResponse?.error?.message ||
+          'Failed to fetch user role.'
+      );
     } catch (error) {
       console.error('Login failed:', error);
       return {
@@ -173,6 +179,10 @@ export class AuthService {
     this.cookieService.delete('refreshToken', '/');
     this.cookieService.delete('email', '/');
     this.cookieService.deleteAll();
+    localStorage.removeItem('token');
+    localStorage.removeItem('decodedName');
+    localStorage.removeItem('decodedId');
+    localStorage.removeItem('all');
     this.globalDataService.currentUser$.next(null);
     this.loggedIn.next(false);
     this.shouldRecompile.next('');

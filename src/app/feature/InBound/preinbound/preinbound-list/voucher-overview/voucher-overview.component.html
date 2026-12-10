@@ -1,28 +1,10 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
 
-<div class="page-wrapper">
+<div class="page-shell">
 
-  <div class="breadcrumb-bar">
-    <nav class="breadcrumb-nav" aria-label="breadcrumb">
-      <div class="breadcrumb-pill" (click)="router.navigate(['/dashboard'])">
-        <i class="ti ti-home"></i><span>Home</span>
-      </div>
-      <span class="breadcrumb-sep">›</span>
-      <div class="breadcrumb-pill" style="cursor: default;">
-        <span>Inbound</span>
-      </div>
-      <span class="breadcrumb-sep">›</span>
-      <div class="breadcrumb-pill" (click)="router.navigate(['/inbound/preinbound'])">
-        <span>Preinbound</span>
-      </div>
-      <span class="breadcrumb-sep">›</span>
-      <div class="breadcrumb-pill active">
-        <span>{{ isPutawayViewMode ? 'Pallet Inventory Blueprint' : 'Voucher Overview' }}</span>
-      </div>
-      <span class="breadcrumb-sep">›</span>
-      <span class="voucher-tag">{{ isPutawayViewMode ? (voucher?.palletCode || ('Pallet #' + voucherId)) : (voucherNo || 'Voucher #' + voucherId) }}</span>
-    </nav>
-
+  <app-breadcrumb-header
+    [items]="breadcrumbs"
+    [tag]="isPutawayViewMode ? (voucher?.palletCode || ('Pallet #' + voucherId)) : (voucher?.inboundDelivery || inboundDelivery || ('Delivery #' + voucherId))">
     <div class="action-buttons">
       <button class="btn-top btn-print-all" (click)="printAllBarcodes()"
               [disabled]="dataSource.data.length === 0" *ngIf="!isPutawayViewMode">
@@ -32,7 +14,7 @@
         <i class="ti ti-table-export"></i> Export CSV
       </button>
     </div>
-  </div>
+  </app-breadcrumb-header>
 
   <div class="content-area">
 
@@ -47,11 +29,11 @@
           </span>
           <span *ngIf="!isPutawayViewMode" class="bdg" [ngClass]="getTypeClass(voucher.type)">{{ voucher.type }}</span>
           <span *ngIf="!isPutawayViewMode && voucher.currentStep != null" class="bdg flow-step-badge"
-                [style.background]="getStepColor(voucher.currentStep) + '18'"
-                [style.color]="getStepColor(voucher.currentStep)"
-                [style.border-color]="getStepColor(voucher.currentStep) + '40'">
+                [style.background]="getStepColor(voucher.stageOrder ?? voucher.currentStep) + '18'"
+                [style.color]="getStepColor(voucher.stageOrder ?? voucher.currentStep)"
+                [style.border-color]="getStepColor(voucher.stageOrder ?? voucher.currentStep) + '40'">
             <i class="ti ti-chart-dots" style="font-size:12px;"></i>
-            Flow: {{ getStepLabel(voucher.currentStep) }}
+            Flow: {{ voucher.stageName || getStepLabel(voucher.stageOrder ?? voucher.currentStep) }}
           </span>
         </div>
       </div>
@@ -59,7 +41,7 @@
       <div class="overview-grid">
         <div class="field-view-item" *ngIf="!isPutawayViewMode">
           <span class="fv-label"><i class="ti ti-truck-delivery fv-icon"></i>Inbound Delivery</span>
-          <code class="fv-code">{{ voucher.inboundDelivery || voucher.voucherNo || '—' }}</code>
+          <code class="fv-code">{{ voucher.inboundDelivery || '—' }}</code>
         </div>
         <div class="field-view-item" *ngIf="isPutawayViewMode">
           <span class="fv-label"><i class="ti ti-box fv-icon"></i>Pallet Identification Code</span>
@@ -71,8 +53,8 @@
           <small *ngIf="voucher.locationId">Location ID: {{ voucher.locationId }}</small>
         </div>
         <div class="field-view-item" *ngIf="!isPutawayViewMode">
-          <span class="fv-label"><i class="ti ti-file-description fv-icon"></i>Material Document</span>
-          <code class="fv-code">{{ voucher.materialDocument || voucher.pbNo || '—' }}</code>
+          <span class="fv-label"><i class="ti ti-file-description fv-icon"></i>Mat Document</span>
+          <code class="fv-code">{{ voucher.materialDocument || '—' }}</code>
         </div>
         <div class="field-view-item" *ngIf="!isPutawayViewMode && voucher.salesDocument">
           <span class="fv-label"><i class="ti ti-file-invoice fv-icon"></i>Sales Document</span>
@@ -95,8 +77,8 @@
           <span class="fv-code">{{ voucher.createdBy || '—' }}</span>
         </div>
         <div class="field-view-item">
-          <span class="fv-label"><i class="ti ti-calendar fv-icon"></i>{{ isPutawayViewMode ? 'Registration Time' : 'Order Date' }}</span>
-          <span class="fv-value">{{ (isPutawayViewMode ? voucher.createdOn : voucher.orderDate) | date:'dd MMM yyyy HH:mm' }}</span>
+          <span class="fv-label"><i class="ti ti-calendar fv-icon"></i>{{ isPutawayViewMode ? 'Registration Time' : 'Created On' }}</span>
+          <span class="fv-value">{{ voucher.createdOn | date:'dd MMM yyyy HH:mm' }}</span>
         </div>
         <div class="field-view-item text-center">
           <span class="fv-label justify-center">
@@ -143,7 +125,7 @@
               <th class="mat-col">Mat Code / ID</th>
               <th class="desc-col">Short Description</th>
               <th class="cat-col">Category</th>
-              <th class="voucher-col">Delivery / Voucher</th>
+              <th class="voucher-col">Inbound Delivery</th>
               <th class="batch-col">Batch</th>
               <th *ngIf="!isPutawayViewMode" class="qc-col">QC Status</th>
               <th class="qty-col">
@@ -209,7 +191,7 @@
 
                 <td class="voucher-col">
                   <code class="voucher-text">
-                    {{ row.voucherNo || voucher.inboundDelivery || voucher.voucherNo || 'Allocation' }}
+                    {{ row.inboundDelivery || voucher.inboundDelivery || 'Allocation' }}
                   </code>
                 </td>
 

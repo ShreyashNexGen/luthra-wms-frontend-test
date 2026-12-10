@@ -267,20 +267,9 @@ table {
   color: #000000;
 }
 
-::ng-deep .mat-mdc-text-field-wrapper {
-  height: 40px !important;
-}
-
-::ng-deep .mat-mdc-form-field-flex {
-  margin-top: -7px !important;
-}
-
 ::ng-deep .mat-datepicker-content .mat-calendar {
   width: 210px !important;
   height: 268px !important;
-}
-::ng-deep .mat-mdc-form-field .mat-mdc-floating-label.mdc-floating-label {
-  padding-bottom: 1.3125rem !important;
 }
 
 .sub_breadcrumb {

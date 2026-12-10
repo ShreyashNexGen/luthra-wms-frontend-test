@@ -17,9 +17,10 @@ import { Subject, takeUntil, debounceTime } from 'rxjs';
 import { trigger, transition, style, animate } from '@angular/animations';
 
 import { VoucherOverviewService, VoucherDetail } from 'src/app/core/services/auth/voucher-overview.service';
-import { PreinboundStatus, PreinboundType, InboundStep, PreinboundDetail, QcStatus } from '../../preinbound.model';
+import { PreinboundStatus, InboundStep, PreinboundDetail, QcStatus } from '../../preinbound.model';
 import { MatInfoDialogComponent } from 'src/app/feature/Barcode-orders/barcode/barcode-edit-page/mat-info-dialog/mat-info-dialog.component';
 import { PreinboundService } from 'src/app/core/services/auth/preinbound.service';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 
 declare const QRCode: any;
 
@@ -30,7 +31,7 @@ declare const QRCode: any;
     CommonModule, FormsModule, RouterModule,
     MatTableModule, MatSortModule, MatButtonModule, MatIconModule,
     MatInputModule, MatSnackBarModule, MatProgressSpinnerModule,
-    MatTooltipModule, MatDialogModule,
+    MatTooltipModule, MatDialogModule, BreadcrumbHeaderComponent,
   ],
   templateUrl: './voucher-overview.component.html',
   styleUrls:   ['./voucher-overview.component.scss'],
@@ -49,7 +50,7 @@ declare const QRCode: any;
 export class VoucherOverviewComponent implements OnInit, AfterViewInit, OnDestroy {
 
   voucherId!: number;
-  voucherNo  = '';
+  inboundDelivery = '';
 
   voucher: any | null = null;
   allDetails: any[] = [];
@@ -70,8 +71,16 @@ export class VoucherOverviewComponent implements OnInit, AfterViewInit, OnDestro
   readonly STEP_COLORS = ['#1a2b4a', '#d97706', '#0d9488', '#2563eb', '#7c3aed'];
   readonly STEP_LABELS = ['Preinbound', 'Quality Check', 'Palletization', 'Putaway', 'Summary'];
 
+  get breadcrumbs(): BreadcrumbItem[] {
+    return [
+      { label: 'Home', icon: 'home', route: '/dashboard' },
+      { label: 'Inbound', route: '/inbound/preinbound' },
+      { label: 'Preinbound', route: '/inbound/preinbound' },
+      { label: this.isPutawayViewMode ? 'Pallet Inventory Blueprint' : 'Voucher Overview', active: true },
+    ];
+  }
+
   PreinboundStatus = PreinboundStatus;
-  PreinboundType   = PreinboundType;
   InboundStep      = InboundStep;
   QcStatus         = QcStatus;
 
@@ -110,9 +119,9 @@ export class VoucherOverviewComponent implements OnInit, AfterViewInit, OnDestro
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: res => {
-            this.voucher    = res;
-            this.voucherNo  = res.voucherNo;
-            this.allDetails = res.inboundDetails || [];
+            this.voucher         = res;
+            this.inboundDelivery = res.inboundDelivery || '';
+            this.allDetails      = res.inboundDetails || [];
             this.isLoading  = false;
             this.applyFilters();
           },
@@ -126,9 +135,9 @@ export class VoucherOverviewComponent implements OnInit, AfterViewInit, OnDestro
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: (res: VoucherDetail) => {
-            this.voucher    = res;
-            this.voucherNo  = res.voucherNo;
-            this.allDetails = res.preinboundDetails ?? [];
+            this.voucher         = res;
+            this.inboundDelivery = res.inboundDelivery || '';
+            this.allDetails      = res.preinboundDetails ?? [];
             this.isLoading  = false;
             this.applyFilters();
           },
@@ -162,7 +171,7 @@ export class VoucherOverviewComponent implements OnInit, AfterViewInit, OnDestro
         (m.matData?.desc ?? '').toLowerCase().includes(q) ||
         (m.batch ?? '').toLowerCase().includes(q) ||
         (m.batchNo ?? '').toLowerCase().includes(q) ||
-        (m.voucherNo ?? '').toLowerCase().includes(q),
+        (m.inboundDelivery ?? '').toLowerCase().includes(q),
       );
     }
 
@@ -234,9 +243,9 @@ export class VoucherOverviewComponent implements OnInit, AfterViewInit, OnDestro
       <div class="qr-card">
         <div class="qr-label">${r.matId} · ${r.matData?.desc ?? ''}</div>
         <div class="qr-body"><div id="print-qr-${r.preinboundDetailId || r.inboundDetailId}" class="qr-container"></div></div>
-        <div class="qr-val">${r.barcodeValue || ('VCH-' + (r.voucherNo || this.voucherNo) + '-' + r.matId + (r.batchNo ? '-' + r.batchNo : ''))}</div>
+        <div class="qr-val">${r.barcodeValue || ('VCH-' + (r.inboundDelivery || this.inboundDelivery) + '-' + r.matId + (r.batchNo ? '-' + r.batchNo : ''))}</div>
         <div class="qr-meta">Batch: ${r.batchNo ?? '—'} &nbsp;|&nbsp; Received: ${r.receivedQuantity} ${r.matData?.uom ?? 'PCS'}</div>
-        <div class="qr-meta">Voucher: ${r.voucherNo || this.voucherNo}</div>
+        <div class="qr-meta">Delivery: ${r.inboundDelivery || this.inboundDelivery}</div>
       </div>
     `).join('');
 
@@ -292,7 +301,7 @@ export class VoucherOverviewComponent implements OnInit, AfterViewInit, OnDestro
         r.matId,
         r.matData?.desc || '—',
         r.matData?.matCategory || '—',
-        r.voucherNo || '—',
+        r.inboundDelivery || '—',
         r.batchNo || '—',
         r.quantity,
         r.matData?.uom || 'PCS',
@@ -338,7 +347,7 @@ export class VoucherOverviewComponent implements OnInit, AfterViewInit, OnDestro
     a.href = url;
     a.download = this.isPutawayViewMode
       ? `pallet_container_${this.voucherId}_manifest_blueprint.csv`
-      : `voucher_${this.voucherNo}_preinbound_planning_checklist.csv`;
+      : `delivery_${this.inboundDelivery}_preinbound_planning_checklist.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -360,8 +369,8 @@ export class VoucherOverviewComponent implements OnInit, AfterViewInit, OnDestro
     return map[status] ?? '';
   }
 
-  getTypeClass(type: PreinboundType): string {
-    return type === PreinboundType.PO ? 'bdg-po' : 'bdg-sto';
+  getTypeClass(_type?: string): string {
+    return 'bdg-sto';
   }
 
   getQcClass(status?: QcStatus | string): string {
@@ -405,7 +414,7 @@ export class VoucherOverviewComponent implements OnInit, AfterViewInit, OnDestro
                 qtyInASRS: row.qtyInASRS,
                 qcStatus: row.qcStatus,
                 batchNo: row.batchNo,
-                voucherNo: row.voucherNo || this.voucherNo,
+                inboundDelivery: row.inboundDelivery || this.inboundDelivery,
               },
             },
             width: '600px',

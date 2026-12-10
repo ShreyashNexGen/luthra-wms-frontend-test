@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, ViewChild, AfterViewInit, ElementRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 
 import { MatTableModule, MatTableDataSource } from '@angular/material/table';
 import { MatSortModule, MatSort } from '@angular/material/sort';
@@ -16,19 +16,22 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-
+import { Title } from '@angular/platform-browser';
 import { Subject, takeUntil } from 'rxjs';
 import { trigger, transition, style, animate } from '@angular/animations';
 
 import { PaginationComponent } from 'src/app/pagination/pagination.component';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 import { PreinboundService, PreinboundFilterParams } from '@core/services/auth/preinbound.service';
+import { VoucherOverviewService } from '@core/services/auth/voucher-overview.service';
+import { QualityCheckUsersService, QualityCheckUser } from '@core/services/auth/quality-check-users.service';
 import {
   Preinbound,
   PipelineStats,
   PreinboundStatus,
-  PreinboundType,
   PreinboundEntry,
-  InboundStep
+  InboundStep,
+  AsrsStage,
 } from '../preinbound.model';
 
 @Component({
@@ -40,7 +43,7 @@ import {
     MatInputModule, MatSelectModule, MatFormFieldModule,
     MatSnackBarModule, MatProgressSpinnerModule,
     MatTooltipModule, MatCardModule, MatDialogModule, MatCheckboxModule,
-    PaginationComponent,
+    PaginationComponent, BreadcrumbHeaderComponent,
   ],
   templateUrl: './preinbound-list.component.html',
   styleUrls: ['./preinbound-list.component.scss'],
@@ -85,7 +88,7 @@ export class PreinboundListComponent implements OnInit, AfterViewInit, OnDestroy
   selectedStatuses: string[] = [PreinboundStatus.OPEN];
 
   filters: PreinboundFilterParams = {
-    search: '', status: [PreinboundStatus.OPEN], type: '', entry: '', orderDate: '', storageLocation: '', step: null,
+    search: '', status: [PreinboundStatus.OPEN], entry: '', createdDate: '', storageLocation: '', step: null,
   };
 
   statusOptions = [
@@ -98,18 +101,12 @@ export class PreinboundListComponent implements OnInit, AfterViewInit, OnDestroy
     { label: 'NG Quality',       value: PreinboundStatus.NG_QUALITY       },
   ];
 
-  typeOptions = [
-    { label: 'PO',  value: PreinboundType.PO  },
-    { label: 'STO', value: PreinboundType.STO },
-  ];
-
   entryOptions = [
     { label: 'Manual',     value: PreinboundEntry.MANUAL     },
     { label: 'System Gen', value: PreinboundEntry.SYSTEM_GEN },
   ];
 
   PreinboundStatus = PreinboundStatus;
-  PreinboundType   = PreinboundType;
   PreinboundEntry  = PreinboundEntry;
   InboundStep      = InboundStep;
 
@@ -130,16 +127,71 @@ export class PreinboundListComponent implements OnInit, AfterViewInit, OnDestroy
     }
   }
 
+  // QC Inspector Assignment Modal State
+  isQcAssignModalOpen = false;
+  isSendingToQc = false;
+  loadingQcUsers = false;
+  qcAssignRow: Preinbound | null = null;
+  activeQcUsers: QualityCheckUser[] = [];
+  selectedQcUserId: number | null = null;
+
   constructor(
-    private svc:      PreinboundService,
-    private snackBar: MatSnackBar,
-    public  router:   Router,
-    private dialog:   MatDialog,
+    private svc:                PreinboundService,
+    private voucherOverviewSvc: VoucherOverviewService,
+    private qcUsersSvc:         QualityCheckUsersService,
+    private snackBar:           MatSnackBar,
+    public  router:             Router,
+    private route:              ActivatedRoute,
+    private dialog:             MatDialog,
+    private title:              Title
   ) {}
 
-  ngOnInit():        void { this.loadStats(); this.setStep(0); }
+  ngOnInit(): void {
+    this.title.setTitle('Preinbound');
+    this.loadStages();
+    this.loadStats();
+    const stepParam = Number(this.route.snapshot.queryParamMap.get('step'));
+    const initialStep = !isNaN(stepParam) && stepParam >= 0 && stepParam <= 4 ? stepParam : 0;
+    this.setStep(initialStep);
+  }
+
+  private loadStages(): void {
+    this.svc.getStages()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (stages: AsrsStage[]) => {
+          if (!Array.isArray(stages) || stages.length === 0) return;
+          stages.forEach((stage) => {
+            const target = this.pipelineSteps[stage.stageOrder];
+            if (target) {
+              target.name = stage.stageName;
+              if (stage.description) target.desc = stage.description;
+            }
+            if (stage.stageOrder >= 0 && stage.stageOrder < this.STEP_LABELS.length) {
+              this.STEP_LABELS[stage.stageOrder] = stage.stageName;
+            }
+          });
+        },
+        error: () => {},
+      });
+  }
   ngAfterViewInit(): void { this.dataSource.sort = this.sort; }
   ngOnDestroy():     void { this.destroy$.next(); this.destroy$.complete(); }
+
+  get breadcrumbs(): BreadcrumbItem[] {
+    const items: BreadcrumbItem[] = [
+      { label: 'Home', icon: 'home', route: '/dashboard' },
+      { label: 'Inbound', onClick: () => this.setStep(0) },
+    ];
+    this.pipelineSteps.slice(0, this.activeStep + 1).forEach((step, i) => {
+      items.push({
+        label: step.name,
+        active: i === this.activeStep,
+        onClick: i !== this.activeStep ? () => this.setStep(i) : undefined,
+      });
+    });
+    return items;
+  }
 
   toggleFilters(): void { this.showFilters = !this.showFilters; }
 
@@ -151,6 +203,13 @@ export class PreinboundListComponent implements OnInit, AfterViewInit, OnDestroy
     this.isStatusDropdownOpen = false;
     this.activeStep   = index;
     this.filters.step = index as InboundStep;
+    if (index === InboundStep.QUALITY_CHECK || index === InboundStep.PALLETIZATION) {
+      this.selectedStatuses = [PreinboundStatus.IN_PROGRESS];
+      this.filters.status   = [PreinboundStatus.IN_PROGRESS];
+    } else if (index === InboundStep.PREINBOUND) {
+      this.selectedStatuses = [PreinboundStatus.OPEN];
+      this.filters.status   = [PreinboundStatus.OPEN];
+    }
     this.currentPage  = 1;
     this.loadData();
   }
@@ -224,12 +283,11 @@ export class PreinboundListComponent implements OnInit, AfterViewInit, OnDestroy
       f.status = this.selectedStatuses;
     }
 
-    if (this.filters.type && this.activeStep < 3)  f.type  = this.filters.type;
     if (this.filters.entry && this.activeStep < 3) f.entry = this.filters.entry;
     if (this.filters.storageLocation?.trim() && this.activeStep >= 3) {
       f.storageLocation = this.filters.storageLocation.trim();
     }
-    if (this.filters.orderDate?.trim()) f.orderDate = this.filters.orderDate.trim();
+    if (this.filters.createdDate?.trim()) f.createdDate = this.filters.createdDate.trim();
     if (this.filters.step != null)      f.step      = this.filters.step;
     return f;
   }
@@ -243,8 +301,12 @@ export class PreinboundListComponent implements OnInit, AfterViewInit, OnDestroy
 
   clearFilters(): void {
     this.isStatusDropdownOpen = false;
-    this.selectedStatuses     = [PreinboundStatus.OPEN];
-    this.filters              = { search: '', status: [PreinboundStatus.OPEN], type: '', entry: '', orderDate: '', storageLocation: '', step: this.activeStep as InboundStep };
+    const defaultStatus       =
+      this.activeStep === InboundStep.QUALITY_CHECK || this.activeStep === InboundStep.PALLETIZATION
+        ? PreinboundStatus.IN_PROGRESS
+        : PreinboundStatus.OPEN;
+    this.selectedStatuses     = [defaultStatus];
+    this.filters              = { search: '', status: [defaultStatus], entry: '', createdDate: '', storageLocation: '', step: this.activeStep as InboundStep };
     this.currentPage          = 1;
     this.loadData();
   }
@@ -269,14 +331,6 @@ export class PreinboundListComponent implements OnInit, AfterViewInit, OnDestroy
   openEditPage(row: Preinbound): void { this.router.navigate(['/inbound/preinbound', row.preinboundId, 'edit']); }
   openPutawayEditPage(row: any): void { this.router.navigate(['/inbound/putaway', row.inboundId, 'edit']); }
 
-  deletePutaway(row: any): void {
-    if (!confirm(`Delete putaway run #${row.inboundId}?`)) return;
-    this.svc.deletePutaway(row.inboundId).pipe(takeUntil(this.destroy$)).subscribe({
-      next: () => { this.loadData(); this.loadStats(); },
-      error: () => this.snackBar.open('Putaway delete failed', 'Close', { duration: 3000 }),
-    });
-  }
-
   navigateToOverview(row: any): void {
     if (this.activeStep < 3) {
       this.router.navigate(['/inbound/preinbound', row.preinboundId, 'voucher-overview']);
@@ -284,23 +338,6 @@ export class PreinboundListComponent implements OnInit, AfterViewInit, OnDestroy
       this.router.navigate(['/inbound/putaway-overview', row.inboundId]);
     }
   }
-
-  deleteRecord(row: Preinbound): void {
-    if (!confirm(`Delete preinbound "${row.voucherNo}"? This cannot be undone.`)) return;
-    this.svc.delete(row.preinboundId)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: () => {
-          this.snackBar.open('Record deleted', 'Close', { duration: 3000 });
-          this.loadData();
-          this.loadStats();
-        },
-        error: () => this.snackBar.open('Delete failed', 'Close', { duration: 3000 }),
-      });
-  }
-
-  getStepLabel(step: InboundStep): string { return this.STEP_LABELS[step] ?? '—'; }
-  getStepColor(step: InboundStep): string { return this.STEP_COLORS[step] ?? '#94a3b8'; }
 
   getStatusClass(status: string): string {
     const map: Record<string, string> = {
@@ -314,10 +351,6 @@ export class PreinboundListComponent implements OnInit, AfterViewInit, OnDestroy
       'NG Quality':       'bdg-hold',
     };
     return map[status] ?? 'bdg-open';
-  }
-
-  getTypeClass(type: PreinboundType | string): string {
-    return type === PreinboundType.PO ? 'bdg-po' : 'bdg-sto';
   }
 
   getEntryClass(entry: PreinboundEntry): string {
@@ -336,12 +369,12 @@ export class PreinboundListComponent implements OnInit, AfterViewInit, OnDestroy
           // Steps 0/1/2 (Preinbound, Quality Check, Palletization) are all
           // preinbound_details-driven — same export shape for all three.
           if (this.activeStep < 3) {
-            headers = ['ID', 'Inbound Delivery', 'Material Doc', 'Voucher No', 'PB No', 'Sales Doc', 'Manifest Quotation', 'Supplier', 'Type', 'Entry Mode', 'Status', 'Received Qty', 'Pending ASRS', 'In ASRS', 'Remaining Qty', 'Active Putaways', 'Created By', 'Order Date'];
+            headers = ['ID', 'Inbound Delivery', 'Material Doc', 'Sales Doc', 'Manifest Quotation', 'Supplier', 'Type', 'Entry Mode', 'Status', 'Received Qty', 'Pending ASRS', 'In ASRS', 'Remaining Qty', 'Active Putaways', 'Created By', 'Created On'];
             rows = res.data.map((r: any) => [
-              r.preinboundId, r.inboundDelivery ?? r.voucherNo, r.materialDocument ?? r.pbNo, r.voucherNo, r.pbNo,
+              r.preinboundId, r.inboundDelivery ?? '—', r.materialDocument ?? '—',
               r.salesDocument ?? '—', r.manifestQuotation ?? '—', r.supplier ?? '—', r.type, r.entry ?? '—', r.status,
               r.receivedQuantity ?? 0, r.qtyToASRS ?? 0, r.qtyInASRS ?? 0,
-              r.remainingQuantity ?? 0, r.inboundRunsCount ?? 0, r.createdBy, r.orderDate
+              r.remainingQuantity ?? 0, r.inboundRunsCount ?? 0, r.createdBy, r.createdOn ?? ''
             ]);
           } else {
             headers = ['Inbound ID', 'Pallet ID', 'Location ID', 'Storage Location', 'Status', 'Remarks', 'Created By', 'Execution Date'];
@@ -369,38 +402,143 @@ export class PreinboundListComponent implements OnInit, AfterViewInit, OnDestroy
 
   // Preinbound (0) → Quality Check (1)
   sendToQualityCheck(row: Preinbound): void {
-    if (!confirm(`Send Voucher "${row.voucherNo}" to Quality Check?`)) return;
-    this.svc.advanceToQualityCheck(row.preinboundId)
+    this.qcAssignRow = row;
+    this.selectedQcUserId = row.qualityCheckInspectorId ?? null;
+    this.isQcAssignModalOpen = true;
+    this.loadingQcUsers = true;
+    this.qcUsersSvc.getActive()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (users) => {
+          this.activeQcUsers = users || [];
+          this.loadingQcUsers = false;
+        },
+        error: () => {
+          this.activeQcUsers = [];
+          this.loadingQcUsers = false;
+          this.snackBar.open('Failed to load Quality Check Inspectors.', 'Close', { duration: 3000 });
+        },
+      });
+  }
+
+  closeQcAssignModal(): void {
+    if (this.isSendingToQc) return;
+    this.isQcAssignModalOpen = false;
+    this.qcAssignRow = null;
+    this.selectedQcUserId = null;
+  }
+
+  confirmSendToQualityCheck(): void {
+    if (!this.qcAssignRow || !this.selectedQcUserId) return;
+    this.isSendingToQc = true;
+    this.svc.advanceToQualityCheck(this.qcAssignRow.preinboundId, this.selectedQcUserId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
+          this.isSendingToQc = false;
+          this.isQcAssignModalOpen = false;
+          this.qcAssignRow = null;
+          this.selectedQcUserId = null;
           this.snackBar.open('Sent to Quality Check.', 'Close', { duration: 2500 });
-          this.loadData();
           this.loadStats();
+          this.setStep(InboundStep.QUALITY_CHECK);
         },
-        error: (err) => this.snackBar.open(this.extractError(err, 'Failed to advance to Quality Check'), 'Close', { duration: 3000 }),
+        error: (err) => {
+          this.isSendingToQc = false;
+          this.snackBar.open(this.extractError(err, 'Failed to advance to Quality Check'), 'Close', { duration: 3000 });
+        },
       });
+  }
+
+  printRowQR(row: any): void {
+    if (this.activeStep === InboundStep.PUTAWAY) {
+      this.svc.getPutawayOverviewDetails(row.inboundId)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (overview) => {
+            const details = overview?.inboundDetails || [];
+            if (details.length === 0) {
+              this.snackBar.open('No material lines found for this putaway.', 'Close', { duration: 3000 });
+              return;
+            }
+            const inboundDelivery = overview?.inboundDelivery || row.palletCode || `Pallet #${row.palletId}`;
+            this.openQRPrintWindow(details, inboundDelivery);
+          },
+          error: (err) => {
+            this.snackBar.open(this.extractError(err, 'Failed to load QR details'), 'Close', { duration: 3000 });
+          },
+        });
+      return;
+    }
+
+    this.voucherOverviewSvc.getVoucherOverview(row.preinboundId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (overview) => {
+          const details = overview?.preinboundDetails || [];
+          if (details.length === 0) {
+            this.snackBar.open('No material lines found for this delivery.', 'Close', { duration: 3000 });
+            return;
+          }
+          const inboundDelivery = overview.inboundDelivery || row.inboundDelivery || ('#' + row.preinboundId);
+          this.openQRPrintWindow(details, inboundDelivery);
+        },
+        error: (err) => {
+          this.snackBar.open(this.extractError(err, 'Failed to load QR details'), 'Close', { duration: 3000 });
+        },
+      });
+  }
+
+  private openQRPrintWindow(rows: any[], inboundDelivery: string): void {
+    const win = window.open('', '_blank', 'width=800,height=600');
+    if (!win) {
+      this.snackBar.open('Popup blocker active. Please allow popups to print QR labels.', 'Close', { duration: 4000 });
+      return;
+    }
+
+    const cards = rows.map(r => `
+      <div class="qr-card">
+        <div class="qr-label">${r.matId} · ${r.matData?.desc ?? ''}</div>
+        <div class="qr-body"><div id="print-qr-${r.preinboundDetailId || r.inboundDetailId}" class="qr-container"></div></div>
+        <div class="qr-val">${r.barcodeValue || ('VCH-' + (r.inboundDelivery || inboundDelivery) + '-' + r.matId + (r.batchNo ? '-' + r.batchNo : ''))}</div>
+        <div class="qr-meta">Batch: ${r.batchNo ?? '—'} &nbsp;|&nbsp; Received: ${r.receivedQuantity ?? r.quantity ?? 0} ${r.matData?.uom ?? 'PCS'}</div>
+        <div class="qr-meta">Delivery: ${r.inboundDelivery || inboundDelivery}</div>
+      </div>
+    `).join('');
+
+    win.document.write(`<!DOCTYPE html><html><head><title>Inventory QR Labels</title>
+      <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #fff; padding: 16px; }
+        .grid { display: flex; flex-wrap: wrap; gap: 12px; }
+        .qr-card { border: 1px solid #e2e8f0; border-radius: 6px; padding: 14px; width: 220px; min-height: 240px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 8px; page-break-inside: avoid; }
+        .qr-label { font-size: 10px; font-weight: 700; color: #1a2b4a; text-align: center; word-break: break-word; }
+        .qr-body { display: flex; justify-content: center; }
+        .qr-container { width: 100px; height: 100px; display: flex; justify-content: center; align-items: center; }
+        .qr-container canvas, .qr-container img { max-width: 100%; height: auto; }
+        .qr-val { font-size: 9px; font-family: monospace; color: #374151; text-align: center; word-break: break-all; }
+        .qr-meta { font-size: 8px; color: #64748b; text-align: center; }
+        @media print { body { padding: 8px; } }
+      </style>
+    </head><body><div class="grid">${cards}</div>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
+      <script>
+        window.addEventListener('load', function() {
+          document.querySelectorAll('[id^="print-qr-"]').forEach(function(el) {
+            var val = el.closest('.qr-card').querySelector('.qr-val').textContent.trim();
+            if (val && val !== '—') {
+              try { new QRCode(el, { text: val, width: 100, height: 100, correctLevel: 1 }); } catch(e){}
+            }
+          });
+          setTimeout(function(){ window.print(); }, 600);
+        });
+      </script>
+    </body></html>`);
+    win.document.close();
   }
 
   openQualityCheckPage(row: Preinbound): void {
     this.router.navigate(['/inbound/preinbound', row.preinboundId, 'quality-check']);
-  }
-
-  // Quality Check (1) → Palletization (2) — kept for any legacy callers /
-  // direct "skip QC screen and just advance" flows. The QC page itself also
-  // calls this once every line has a non-pending decision.
-  palletizeOrder(row: Preinbound): void {
-    if (!confirm(`Advance Voucher "${row.voucherNo}" to Palletization?`)) return;
-    this.svc.palletize(row.preinboundId)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: () => {
-          this.snackBar.open('Advanced to Palletization.', 'Close', { duration: 2500 });
-          this.loadData();
-          this.loadStats();
-        },
-        error: (err) => this.snackBar.open(this.extractError(err, 'Failed to advance, please check material availability'), 'Close', { duration: 3000 }),
-      });
   }
 
   finalizePalletRunRow(row: any): void {

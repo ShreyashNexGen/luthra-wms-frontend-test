@@ -1,17 +1,9 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
 
-<div class="page-wrapper">
-  <div class="breadcrumb-bar">
-    <nav class="breadcrumb-nav">
-      <div class="breadcrumb-pill" (click)="router.navigate(['/dashboard'])"><i class="ti ti-home"></i> Home</div>
-      <span class="breadcrumb-sep">›</span>
-      <div class="breadcrumb-pill" (click)="cancel()">Putaway</div>
-      <span class="breadcrumb-sep">›</span>
-      <div class="breadcrumb-pill active">Edit Putaway</div>
-      <span class="voucher-tag" *ngIf="record">Run #{{ record.inboundId }}</span>
-    </nav>
+<div class="page-shell">
+  <app-breadcrumb-header [items]="breadcrumbs" [tag]="record ? ('Run #' + record.inboundId) : undefined">
     <button class="btn-top btn-back" (click)="cancel()"><i class="ti ti-arrow-back"></i> Back</button>
-  </div>
+  </app-breadcrumb-header>
 
   <div *ngIf="loading" class="loading-wrap-center">
     <mat-progress-spinner mode="indeterminate" diameter="30"></mat-progress-spinner>
@@ -107,7 +99,7 @@
           <table class="tbl">
             <thead>
               <tr>
-                <th class="num-col">#</th><th>Mat ID</th><th>Short Desc</th><th>Voucher</th>
+                <th class="num-col">#</th><th>Mat ID</th><th>Short Desc</th><th>Inbound Delivery</th>
                 <th>Batch No</th><th style="text-align:right;">Qty to ASRS</th><th>UOM</th><th>Actions</th>
               </tr>
             </thead>
@@ -116,7 +108,7 @@
                 <td>{{ index + 1 }}</td>
                 <td class="readonly-tbl-cell">{{ row.get('matId')?.value }}</td>
                 <td class="readonly-tbl-cell">{{ row.get('desc')?.value }}</td>
-                <td class="readonly-tbl-cell">{{ row.get('voucherNo')?.value }}</td>
+                <td class="readonly-tbl-cell">{{ row.get('inboundDelivery')?.value }}</td>
                 <td class="input-td" [class.cell-dirty]="isDirty(index, 'batchNo')">
                   <input formControlName="batchNo" class="tbl-form-input">
                 </td>

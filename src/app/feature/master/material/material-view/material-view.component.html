@@ -1,25 +1,10 @@
 <div class="page-shell">
 
   <!-- Header / Action Bar -->
-  <div class="page-header-wrap">
-    <div class="page-header">
-      <div class="page-header-left">
-        <div class="breadcrumb-bar">
-          <div class="breadcrumb-pill" (click)="onBack()">
-            <mat-icon>home</mat-icon><span>Home</span>
-          </div>
-          <span class="breadcrumb-sep">›</span>
-          <div class="breadcrumb-pill" (click)="onBack()"><span>Material</span></div>
-          <span class="breadcrumb-sep">›</span>
-          <div class="breadcrumb-pill active"><span>Overview</span></div>
-          <ng-container *ngIf="!loading && material">
-            <span class="breadcrumb-sep">›</span>
-            <span class="loc-tag">{{ material.matNo || ('MAT-' + matId) }}</span>
-          </ng-container>
-        </div>
-      </div>
-    </div>
-  </div>
+  <app-breadcrumb-header
+    [items]="breadcrumbs"
+    [tag]="!loading && material ? (material.matNo || ('MAT-' + matId)) : ''"
+  ></app-breadcrumb-header>
 
   <!-- Loading State -->
   <div class="loading-wrap" *ngIf="loading">

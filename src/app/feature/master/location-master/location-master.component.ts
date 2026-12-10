@@ -21,6 +21,7 @@ import { trigger, transition, style, animate } from '@angular/animations';
 import { PaginationComponent } from 'src/app/pagination/pagination.component';
 import { LocationService, LocationFilter, Location, LocationStatus } from '@core/services/auth/locations.service';
 import { Title } from '@angular/platform-browser';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 @Component({
   selector: 'app-location-master',
   standalone: true,
@@ -31,6 +32,7 @@ import { Title } from '@angular/platform-browser';
     MatSnackBarModule, MatProgressSpinnerModule,
     MatTooltipModule, MatCardModule, MatChipsModule,
     PaginationComponent,
+    BreadcrumbHeaderComponent,
   ],
   templateUrl: './location-master.component.html',
   styleUrls: ['./location-master.component.scss'],
@@ -47,6 +49,10 @@ import { Title } from '@angular/platform-browser';
   ],
 })
 export class LocationMasterComponent implements OnInit, AfterViewInit, OnDestroy {
+  readonly breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Home', icon: 'home', route: '/home' },
+    { label: 'Locations', active: true },
+  ];
 
   displayedColumns = [
     'locationId', 'stackerNumber', 'columnNumber', 'rowNumber',

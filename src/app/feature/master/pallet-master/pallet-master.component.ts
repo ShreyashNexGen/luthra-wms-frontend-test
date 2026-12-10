@@ -22,6 +22,7 @@ import {
   PalletsService, PalletFilter, Pallet, PalletStatus, PalletStats,
 } from '@core/services/auth/pallets.service';
 import { Title } from '@angular/platform-browser';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 @Component({
   selector: 'app-pallet-master',
   standalone: true,
@@ -32,6 +33,7 @@ import { Title } from '@angular/platform-browser';
     MatSnackBarModule, MatProgressSpinnerModule,
     MatTooltipModule, MatCardModule,
     PaginationComponent,
+    BreadcrumbHeaderComponent,
   ],
   templateUrl: './pallet-master.component.html',
   styleUrls: ['./pallet-master.component.scss'],
@@ -48,6 +50,10 @@ import { Title } from '@angular/platform-browser';
   ],
 })
 export class PalletMasterComponent implements OnInit, AfterViewInit, OnDestroy {
+  readonly breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Home', icon: 'home', route: '/home' },
+    { label: 'Pallets', active: true },
+  ];
 
   displayedColumns = [
     'id', 'palletCode', 'palletType', 'palletStatus',

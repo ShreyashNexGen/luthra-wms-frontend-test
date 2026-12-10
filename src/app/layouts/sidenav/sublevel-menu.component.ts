@@ -23,7 +23,7 @@ import { NgClass } from '@angular/common';
                 (click)="handleClick(item)"
                 [ngClass]="getActiveClass(item)"
                 >
-                <i class="sublevel-link-icon fa fa-circle"></i>
+                <i class="sublevel-link-icon" [ngClass]="item.icon || 'fa fa-circle'"></i>
                 @if (collapsed) {
                   <span class="sublevel-link-text" @fadeInOut
                   >{{item.label}}</span>
@@ -41,7 +41,7 @@ import { NgClass } from '@angular/common';
                 routerLinkActive="active-sublevel"
                 [routerLinkActiveOptions]="{exact: true}"
                 >
-                <i class="sublevel-link-icon fa fa-circle"></i>
+                <i class="sublevel-link-icon" [ngClass]="item.icon || 'fa fa-circle'"></i>
                 @if (collapsed) {
                   <span class="sublevel-link-text" @fadeInOut
                   >{{item.label}}</span>
@@ -105,11 +105,23 @@ export class SublevelMenuComponent implements OnInit {
         for (const modelItem of this.data.items) {
           if (item !== modelItem && modelItem.expanded) {
             modelItem.expanded = false;
+            this.collapseChildren(modelItem);
           }
         }
       }
     }
     item.expanded = !item.expanded;
+    if (!item.expanded) {
+      this.collapseChildren(item);
+    }
+  }
+
+  private collapseChildren(item: INavbarData): void {
+    if (!item.items?.length) return;
+    for (const child of item.items) {
+      child.expanded = false;
+      this.collapseChildren(child);
+    }
   }
 
   getActiveClass(item: INavbarData): string {

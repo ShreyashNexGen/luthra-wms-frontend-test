@@ -1,15 +1,21 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { MatCard } from '@angular/material/card';
+import { MatIcon } from '@angular/material/icon';
 import { NotificationsStore } from '../core/signal-stores/notifications-store.service';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 
 @Component({
     selector: 'app-dashboard',
     templateUrl: './dashboard.component.html',
     styleUrls: ['./dashboard.component.scss'],
-    imports: [MatCard]
+    imports: [MatCard, MatIcon, BreadcrumbHeaderComponent]
 })
 export class DashboardComponent implements OnInit {
+  readonly breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Home', icon: 'home', route: '/dashboard' },
+    { label: 'Dashboard', active: true },
+  ];
   private notificationsStore = inject(NotificationsStore);
   username: any;
   constructor(private titleService: Title) {

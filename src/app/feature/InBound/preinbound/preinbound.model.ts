@@ -10,11 +10,6 @@ export enum PreinboundStatus {
   NG_QUALITY       = 'NG Quality',
 }
 
-export enum PreinboundType {
-  PO  = 'PO',
-  STO = 'STO',
-}
-
 export enum PreinboundEntry {
   MANUAL     = 'Manual',
   SYSTEM_GEN = 'System_Gen',
@@ -26,6 +21,23 @@ export enum InboundStep {
   PALLETIZATION = 2,
   PUTAWAY       = 3,
   SUMMARY       = 4,
+}
+
+export enum AsrsStageCode {
+  PREINBOUND    = 'PREINBOUND',
+  QUALITY_CHECK = 'QUALITY_CHECK',
+  PALLETIZATION = 'PALLETIZATION',
+  PUTAWAY       = 'PUTAWAY',
+  SUMMARY       = 'SUMMARY',
+}
+
+export interface AsrsStage {
+  stageId:      number;
+  stageCode:    AsrsStageCode | string;
+  stageName:    string;
+  stageOrder:   number;
+  description?: string | null;
+  isActive:     boolean;
 }
 export enum QcStatus {
   PENDING = 'PENDING',
@@ -44,9 +56,8 @@ export enum InboundStatus {
 export interface PreinboundFilterParams {
   search?: string;
   status?: string | string[]; // Supports multiple status selections via checkboxes
-  type?: PreinboundType | string;
   entry?: PreinboundEntry | string; // Filter by Manual / System_Gen
-  orderDate?: string;
+  createdDate?: string;
   storageLocation?: string;
   step?: InboundStep | number | null;
   page?: number;
@@ -62,14 +73,16 @@ export interface Preinbound {
   materialDocument?:  string;
   inboundDelivery?:   string;
   supplier?:          string;
-  voucherNo:         string;
-  pbNo:              string;
-  type:              PreinboundType;
+  type?:             string;
   entry?:            PreinboundEntry; // Added entry field
   status:            PreinboundStatus;
-  currentStep:       InboundStep;
+  currentStep:       InboundStep | number;
+  stageCode?:        AsrsStageCode | string;
+  stageName?:        string;
+  stageOrder?:       number;
+  qualityCheckInspectorId?:   number | null;
+  qualityCheckInspectorName?: string | null;
   createdBy:         string;
-  orderDate:         string;
   createdOn?:        string;
   updatedOn?:        string;
   inboundRunsCount?: number;          // count of Submitted inbound sessions for this voucher
@@ -139,14 +152,17 @@ export interface VoucherDetail {
   materialDocument?:  string;
   inboundDelivery?:   string;
   supplier?:          string;
-  voucherNo:         string;
-  pbNo:              string;
-  type:              PreinboundType;
+  type?:             string;
   entry?:            PreinboundEntry; // Added entry field
   status:            PreinboundStatus;
-  currentStep:       InboundStep;
+  currentStep:       InboundStep | number;
+  stageCode?:        AsrsStageCode | string;
+  stageName?:        string;
+  stageOrder?:       number;
+  qualityCheckInspectorId?:   number | null;
+  qualityCheckInspectorName?: string | null;
   createdBy:         string;
-  orderDate:         string;
+  createdOn?:        string;
   preinboundDetails: PreinboundDetail[]; // was: materials
   materialDetails?:  PreinboundDetail[];
 }
@@ -157,7 +173,7 @@ export interface Inbound {
   palletId:         number;
   locationId?:      number | null;
   storageLocation?: string | null;
-  voucherNo:        string;
+  inboundDelivery:  string;
   remarks?:         string;
   status:           InboundStatus;
   submittedAt?:     string;
@@ -177,27 +193,6 @@ export interface InboundDetail {
   quantity:           number;
   scannedAt:          string;
   matData?:           MaterialMaster;
-}
-
-// ── Scan context (returned by GET /search/scan) ────────────────────────────
-export interface ScanContextResult {
-  mode:         'barcode' | 'voucher';
-  preinboundId: number;
-  voucherNo:    string;
-  pbNo:         string;
-  currentStep:  InboundStep;
-  status:       PreinboundStatus;
-  details:      ScanDetailBalance[];
-}
-
-export interface ScanDetailBalance {
-  preinboundDetailId: number;
-  matId:              number;
-  batchNo?:           string;
-  expectedQty:        number;
-  totalReceived:      number;
-  remainingQty:       number;
-  barcodeValue?:      string;
 }
 
 // ── Inbound stats ─────────────────────────────────────────────────────────

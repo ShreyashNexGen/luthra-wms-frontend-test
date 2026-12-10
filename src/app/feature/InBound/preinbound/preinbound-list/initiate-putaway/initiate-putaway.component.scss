@@ -1,6 +1,6 @@
 /* ========================= PAGE ========================= */
-.page-wrapper {
-  padding: 8px 14px;
+.page-shell {
+  padding: 8px 12px;
   background: #f4f6f9;
   min-height: 100%;
 }
@@ -11,54 +11,42 @@
   gap: 10px;
 }
 
-/* ========================= BREADCRUMB ========================= */
-.breadcrumb-bar {
-  background: #eef3f8;
-  border: 1px solid #d7e2ee;
-  padding: 7px 14px;
-  margin-bottom: 4px;
+.page-header {
+  width: 100%;
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
+  gap: 10px;
   flex-wrap: wrap;
-  gap: 8px;
-  border-radius: 6px;
 }
 
-.breadcrumb-nav {
+.page-header-left,
+.page-header-right {
   display: flex;
   align-items: center;
-  gap: 5px;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
-.breadcrumb-pill {
-  background: #1976d2;
+.btn-back {
+  background: #64748b;
   color: #fff;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 4px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  cursor: pointer;
-  transition: background 0.15s;
-
-  i { font-size: 13px; }
-
-  &:hover { background: #1565c0; }
-
-  &.active {
-    background: #1565c0;
-    cursor: default;
-  }
 }
 
-.breadcrumb-sep {
-  font-size: 14px;
-  color: #64748b;
+.voucher-tag {
+  background: #eef4ff;
+  border: 1px solid #c7d7f3;
+  color: #244a7d;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
   font-weight: 700;
+  font-family: monospace;
+  line-height: 1.4;
 }
 
 /* ========================= TOP BUTTONS ========================= */
@@ -159,26 +147,31 @@
 .tbl {
   width: 100%;
   border-collapse: collapse;
-  font-size: 11px;
-  table-layout: fixed;
+  font-size: 12px;
 
   th {
-    padding: 8px 10px;
+    padding: 10px 12px;
     text-align: left;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     color: #1e293b;
-    background: #eef2f6;
+    background: #eaf2fd;
     border-bottom: 2px solid #cbd5e1;
+    border-right: 1px solid #e2e8f0;
     white-space: nowrap;
+
+    &:last-child { border-right: none; }
   }
 
   td {
-    padding: 6px 10px;
+    padding: 10px 12px;
     border-bottom: 1px solid #f1f5f9;
+    border-right: 1px solid #f1f5f9;
     vertical-align: middle;
     color: #1e293b;
     box-sizing: border-box;
+
+    &:last-child { border-right: none; }
   }
 
   tr:hover td { background: #f8fafc; }
@@ -221,7 +214,7 @@
   border: 1px solid #dbe2ea;
   background: #fff;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   transition: all 0.15s;

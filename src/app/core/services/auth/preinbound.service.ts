@@ -7,18 +7,17 @@ import {
   PreinboundListResponse,
   PipelineStats,
   PreinboundStatus,
-  PreinboundType,
   InboundStep,
   PreinboundEntry,
+  AsrsStage,
 } from 'src/app/feature/InBound/preinbound/preinbound.model';
 
 // UPDATED: Include 'entry' and allow status to accept an array for multi-select
 export interface PreinboundFilterParams {
   search?:    string;
   status?:    PreinboundStatus | PreinboundStatus[] | string | string[]; 
-  type?:      PreinboundType | '';
   entry?:     PreinboundEntry | string | '';                         
-  orderDate?: string;
+  createdDate?: string;
   storageLocation?: string;
   step?:      InboundStep | null;
   page?:      number;
@@ -41,14 +40,10 @@ export interface CreatePreinboundDto {
   inboundDelivery:   string;
   supplier:          string;
   materialDetails:   CreateMaterialDetailDto[];
-  voucherNo?:        string;
-  pbNo?:             string;
-  type?:             PreinboundType;
   entry?:            PreinboundEntry;
   status?:           PreinboundStatus;
   currentStep?:      InboundStep;
   createdBy?:        string | number;
-  orderDate?:        string;
   details?:          any[];
 }
 
@@ -71,7 +66,7 @@ export interface PalletScanResponse {
     matId: number;
     batchNo: string;
     quantity: number;
-    voucherNo: string;
+    inboundDelivery: string;
     matData: { shortDesc: string; uom: string };
   }>;
   scannedMaterial?: {
@@ -79,8 +74,8 @@ export interface PalletScanResponse {
     matId:              number;
     batchNo:            string | null;
     quantity:           number;
-    voucherNo:          string;
-    pbNo:               string;
+    inboundDelivery:    string;
+    materialDocument:   string;
     shortDesc?:         string;   // populated from material master
     uom?:               string;   // populated from material master
   };
@@ -95,7 +90,7 @@ export interface PalletSubmissionDto {
     matId: number;
     batchNo?: string;
     quantity: number;
-    voucherNo: string;
+    inboundDelivery: string;
   }>;
 }
 
@@ -135,6 +130,10 @@ export class PreinboundService {
 
   getPipelineStats(): Observable<PipelineStats> {
     return this.http.get<PipelineStats>(`${this.base}/stats/pipeline`);
+  }
+
+  getStages(): Observable<AsrsStage[]> {
+    return this.http.get<AsrsStage[]>(`${this.base}/stages`);
   }
 
   // ── STEP ADVANCEMENT MODULES ──────────────────────────────────────────
@@ -182,8 +181,8 @@ export class PreinboundService {
   deletePutaway(inboundId: number): Observable<void> {
     return this.http.delete<void>(`${this.base}/putaway/${inboundId}`, { body: {} });
   }
-    advanceToQualityCheck(id: number): Observable<Preinbound> {
-    return this.http.patch<Preinbound>(`${this.base}/${id}/quality-check`, {});
+  advanceToQualityCheck(id: number, qualityCheckInspectorId: number): Observable<Preinbound> {
+    return this.http.patch<Preinbound>(`${this.base}/${id}/quality-check`, { qualityCheckInspectorId });
   }
 
   submitQualityCheck(

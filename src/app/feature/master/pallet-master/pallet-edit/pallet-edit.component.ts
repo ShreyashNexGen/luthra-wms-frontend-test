@@ -17,6 +17,7 @@ import {
   CreatePalletPayload, UpdatePalletPayload,
 } from '@core/services/auth/pallets.service';
 import { Title } from '@angular/platform-browser';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 type FormModel = CreatePalletPayload & UpdatePalletPayload;
 
 @Component({
@@ -27,11 +28,19 @@ type FormModel = CreatePalletPayload & UpdatePalletPayload;
     MatButtonModule, MatIconModule, MatInputModule,
     MatSelectModule, MatFormFieldModule, MatSnackBarModule,
     MatProgressSpinnerModule, MatCardModule, MatChipsModule,
+    BreadcrumbHeaderComponent,
   ],
   templateUrl: './pallet-edit.component.html',
   styleUrls: ['./pallet-edit.component.scss'],
 })
 export class PalletEditComponent implements OnInit, OnDestroy {
+  get breadcrumbs(): BreadcrumbItem[] {
+    return [
+      { label: 'Home', icon: 'home', onClick: () => this.goBack() },
+      { label: 'Pallets', onClick: () => this.goBack() },
+      { label: this.isEditMode ? 'Edit' : 'Add', active: true },
+    ];
+  }
 
   palletId!: number;
   pallet: Pallet | null = null;

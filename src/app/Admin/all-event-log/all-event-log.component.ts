@@ -28,6 +28,7 @@ import { MatSelect } from '@angular/material/select';
 import { MatOption } from '@angular/material/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 import { PaginationComponent } from '../../pagination/pagination.component';
 import { SlicePipe, JsonPipe, DatePipe } from '@angular/common';
 
@@ -37,6 +38,7 @@ import { SlicePipe, JsonPipe, DatePipe } from '@angular/common';
   styleUrls: ['./all-event-log.component.scss'],
   standalone: true,
   imports: [
+    BreadcrumbHeaderComponent,
     MatCard,
     ReactiveFormsModule,
     FormsModule,
@@ -64,6 +66,12 @@ import { SlicePipe, JsonPipe, DatePipe } from '@angular/common';
   ],
 })
 export class AllEventLogComponent implements OnInit {
+  readonly breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Home', icon: 'home', route: '/dashboard' },
+    { label: 'Admin' },
+    { label: 'Event Log', active: true },
+  ];
+
   constructor(
     private eventLogService: EventLogService,
     private fb: FormBuilder,
@@ -111,6 +119,7 @@ export class AllEventLogComponent implements OnInit {
   checkForm!: FormGroup;
 
   ngOnInit(): void {
+    this.title.setTitle('Admin/All Event Log');
     this.checkForm = this.fb.group({
       username: [null],
       action: [''],

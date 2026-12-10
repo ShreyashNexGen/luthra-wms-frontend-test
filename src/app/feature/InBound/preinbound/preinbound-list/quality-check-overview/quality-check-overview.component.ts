@@ -9,12 +9,13 @@ import { Subject, takeUntil } from 'rxjs';
 
 import { VoucherOverviewService } from 'src/app/core/services/auth/voucher-overview.service';
 import { PreinboundService } from 'src/app/core/services/auth/preinbound.service';
-import { QcStatus, PreinboundDetail } from '../../preinbound.model';
+import { QcStatus, PreinboundDetail, InboundStep } from '../../preinbound.model';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 
 @Component({
   selector: 'app-quality-check-overview',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatSnackBarModule, MatProgressSpinnerModule, MatTooltipModule],
+  imports: [CommonModule, FormsModule, RouterModule, MatSnackBarModule, MatProgressSpinnerModule, MatTooltipModule, BreadcrumbHeaderComponent],
   templateUrl: './quality-check-overview.component.html',
   styleUrls: ['./quality-check-overview.component.scss'],
 })
@@ -26,6 +27,13 @@ export class QualityCheckOverviewComponent implements OnInit, OnDestroy {
   isSaving = false;
   hasUnsavedChanges = false;
   checkedBy = '';
+
+  readonly breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Home', icon: 'home', route: '/dashboard' },
+    { label: 'Inbound', route: '/inbound/preinbound', queryParams: { step: InboundStep.PREINBOUND } },
+    { label: 'Preinbound', route: '/inbound/preinbound', queryParams: { step: InboundStep.PREINBOUND } },
+    { label: 'Quality Check', route: '/inbound/preinbound', queryParams: { step: InboundStep.QUALITY_CHECK }, active: true },
+  ];
 
   QcStatus = QcStatus;
   private destroy$ = new Subject<void>();
@@ -63,6 +71,7 @@ export class QualityCheckOverviewComponent implements OnInit, OnDestroy {
             acceptedQuantity: d.acceptedQuantity ?? 0,
             rejectedQuantity: d.rejectedQuantity ?? 0,
           }));
+          this.checkedBy = res.qualityCheckInspectorName || this.lines.find(l => l.qcCheckedBy)?.qcCheckedBy || '';
           this.hasUnsavedChanges = false;
           this.isLoading = false;
         },
@@ -76,7 +85,9 @@ export class QualityCheckOverviewComponent implements OnInit, OnDestroy {
   // Locked once the voucher has moved past Quality Check — mirrors the
   // backend's immutability rule so the UI doesn't let you try and fail.
   get isLocked(): boolean {
-    return this.voucher && Number(this.voucher.currentStep) > 1;
+    if (!this.voucher) return false;
+    const order = this.voucher.stageOrder ?? this.voucher.currentStep;
+    return Number(order) > 1;
   }
 
   markDirty(): void {
@@ -241,7 +252,9 @@ export class QualityCheckOverviewComponent implements OnInit, OnDestroy {
       .subscribe({
         next: () => {
           this.snack.open('Advanced to Palletization.', 'Close', { duration: 2500 });
-          this.router.navigate(['/inbound/preinbound']);
+          this.router.navigate(['/inbound/preinbound'], {
+            queryParams: { step: InboundStep.PALLETIZATION },
+          });
         },
         error: (err) => {
           const raw = err?.error?.message ?? err?.message?.message ?? err?.message;

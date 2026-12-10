@@ -1,11 +1,32 @@
-<h2>Dashboard</h2>
+<div class="page-shell">
+  <app-breadcrumb-header [items]="breadcrumbs"></app-breadcrumb-header>
 
-<mat-card class="card">
-  <div width="100px">
-    <button (click)="addSuccessMessage()">Success Notification</button>
-    <button (click)="addErrorMessage()">Error Notification</button>
-    <button (click)="clearAll()">Clear Notification</button>
-    <div class="card-head">Welcome {{ username }}</div>
-  </div>
- 
-</mat-card>
+  <mat-card class="welcome-card">
+    <div class="welcome-row">
+      <div class="welcome-left">
+        <div class="welcome-avatar">
+          <mat-icon>waving_hand</mat-icon>
+        </div>
+        <div>
+          <h2 class="welcome-title">Welcome, {{ username || 'Admin' }}</h2>
+          <p class="welcome-sub">Warehouse Management System</p>
+        </div>
+      </div>
+
+      <div class="notif-actions">
+        <button type="button" class="btn-notif btn-success" (click)="addSuccessMessage()">
+          <mat-icon>check_circle</mat-icon>
+          <span>Success Notification</span>
+        </button>
+        <button type="button" class="btn-notif btn-error" (click)="addErrorMessage()">
+          <mat-icon>error_outline</mat-icon>
+          <span>Error Notification</span>
+        </button>
+        <button type="button" class="btn-notif btn-clear" (click)="clearAll()">
+          <mat-icon>notifications_off</mat-icon>
+          <span>Clear Notification</span>
+        </button>
+      </div>
+    </div>
+  </mat-card>
+</div>

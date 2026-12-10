@@ -1,27 +1,11 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
 
-<div class="page-wrapper">
-  <div class="breadcrumb-bar">
-    <nav class="breadcrumb-nav" aria-label="breadcrumb">
-      <div class="breadcrumb-pill" (click)="router.navigate(['/dashboard'])">
-        <i class="ti ti-home"></i><span>Home</span>
-      </div>
-      <span class="breadcrumb-sep">›</span>
-      <div class="breadcrumb-pill" style="cursor: default;">
-        <span>Inbound</span>
-      </div>
-      <span class="breadcrumb-sep">›</span>
-      <div class="breadcrumb-pill" (click)="router.navigate(['/inbound/preinbound'])">
-        <span>Preinbound</span>
-      </div>
-      <span class="breadcrumb-sep">›</span>
-      <div class="breadcrumb-pill active">
-        <span>Quality Check</span>
-      </div>
-      <span class="breadcrumb-sep">›</span>
-      <span class="voucher-tag">{{ voucher?.voucherNo || ('Voucher #' + voucherId) }}</span>
-    </nav>
-  </div>
+<div class="page-shell">
+  <app-breadcrumb-header [items]="breadcrumbs" [tag]="voucher?.inboundDelivery || ('Voucher #' + voucherId)">
+    <button class="btn-top btn-back" (click)="router.navigate(['/inbound/preinbound'], { queryParams: { step: 1 } })">
+      <i class="ti ti-arrow-back"></i> Back
+    </button>
+  </app-breadcrumb-header>
 
   <div class="content-area">
 
@@ -42,16 +26,16 @@
 
       <div class="overview-grid">
         <div class="field-view-item">
-          <span class="fv-label"><i class="ti ti-receipt fv-icon"></i>Delivery / Voucher</span>
-          <code class="fv-code">{{ voucher.inboundDelivery || voucher.voucherNo || '—' }}</code>
+          <span class="fv-label"><i class="ti ti-receipt fv-icon"></i>Inbound Delivery</span>
+          <code class="fv-code">{{ voucher.inboundDelivery || '—' }}</code>
         </div>
         <div class="field-view-item">
-          <span class="fv-label"><i class="ti ti-file-description fv-icon"></i>Material Doc / PB</span>
-          <code class="fv-code">{{ voucher.materialDocument || voucher.pbNo || '—' }}</code>
+          <span class="fv-label"><i class="ti ti-file-description fv-icon"></i>Material Document</span>
+          <code class="fv-code">{{ voucher.materialDocument || '—' }}</code>
         </div>
         <div class="field-view-item">
           <span class="fv-label"><i class="ti ti-user fv-icon"></i>Inspector</span>
-          <input type="text" class="fv-input" [(ngModel)]="checkedBy" (ngModelChange)="markDirty()" placeholder="Enter inspector name" [disabled]="isLocked" />
+          <code class="fv-code">{{ checkedBy || '—' }}</code>
         </div>
         <div class="field-view-item text-center">
           <span class="fv-label justify-center"><i class="ti ti-packages fv-icon"></i>Material Lines</span>

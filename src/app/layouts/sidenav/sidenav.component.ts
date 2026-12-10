@@ -161,6 +161,9 @@ export class SidenavComponent implements DoCheck, OnInit, OnDestroy {
   handleClick(item: INavbarData): void {
     this.shrinkItems(item);
     item.expanded = !item.expanded;
+    if (!item.expanded) {
+      this.collapseChildren(item);
+    }
   }
 
   getActiveClass(data: INavbarData): string {
@@ -172,8 +175,17 @@ export class SidenavComponent implements DoCheck, OnInit, OnDestroy {
       for (const modelItem of this.navData) {
         if (item !== modelItem && modelItem.expanded) {
           modelItem.expanded = false;
+          this.collapseChildren(modelItem);
         }
       }
+    }
+  }
+
+  private collapseChildren(item: INavbarData): void {
+    if (!item.items?.length) return;
+    for (const child of item.items) {
+      child.expanded = false;
+      this.collapseChildren(child);
     }
   }
 

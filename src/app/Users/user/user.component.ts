@@ -10,6 +10,7 @@ import { PaginationService } from '@core/services/auth/pagination.service';
 import { EmpPwdResetComponent } from './emp-pwd-reset/emp-pwd-reset.component';
 import { Title } from '@angular/platform-browser';
 import { EmpAddComponent } from './emp-add/emp-add.component';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatCard } from '@angular/material/card';
@@ -21,9 +22,14 @@ import { PaginationComponent } from '../../pagination/pagination.component';
     selector: 'app-users',
     templateUrl: './user.component.html',
     styleUrls: ['./user.component.scss'],
-    imports: [MatButton, MatIcon, MatCard, MatFormField, MatLabel, MatInput, ReactiveFormsModule, FormsModule, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatNoDataRow, PaginationComponent]
+    imports: [BreadcrumbHeaderComponent, MatButton, MatIcon, MatCard, MatFormField, MatLabel, MatInput, ReactiveFormsModule, FormsModule, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatNoDataRow, PaginationComponent]
 })
 export class UsersComponent implements OnInit {
+  readonly breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Home', icon: 'home', route: '/dashboard' },
+    { label: 'Admin' },
+    { label: 'Users', active: true },
+  ];
   activeUsers = 0;
   totalUsers = 0;
   pageSize = 5;

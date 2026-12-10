@@ -9,13 +9,15 @@ import { trigger, transition, style, animate } from '@angular/animations';
 import Swal from 'sweetalert2';
 
 import { PreinboundService } from 'src/app/core/services/auth/preinbound.service';
+import { InboundStep } from '../../preinbound.model';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 
 interface LocalStagedMaterial {
   preinboundDetailId: number;
   matId:              number;
   batchNo:            string;
   quantity:           number;
-  voucherNo:          string;
+  inboundDelivery:    string;
   shortDesc?:         string;
   uom?:               string;
 }
@@ -25,7 +27,7 @@ interface CommittedPalletItem {
   matId:           number;
   batchNo:         string;
   quantity:        number;
-  voucherNo:       string;
+  inboundDelivery: string;
   shortDesc?:      string;
   uom?:            string;
 }
@@ -33,7 +35,7 @@ interface CommittedPalletItem {
 @Component({
   selector: 'app-initiate-putaway',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatProgressSpinnerModule, MatTooltipModule],
+  imports: [CommonModule, FormsModule, MatProgressSpinnerModule, MatTooltipModule, BreadcrumbHeaderComponent],
   templateUrl: './initiate-putaway.component.html',
   styleUrls: ['./initiate-putaway.component.scss'],
   animations: [
@@ -204,7 +206,7 @@ export class InitiatePutawayComponent implements OnDestroy {
             matId:           item.matId,
             batchNo:         item.batchNo || '',
             quantity:        item.quantity,
-            voucherNo:       item.voucherNo,
+            inboundDelivery: item.inboundDelivery,
             shortDesc:       item.matData?.shortDesc,
             uom:             item.matData?.uom,
           })) || [];
@@ -263,7 +265,7 @@ export class InitiatePutawayComponent implements OnDestroy {
             matId:           item.matId,
             batchNo:         item.batchNo || '',
             quantity:        item.quantity,
-            voucherNo:       item.voucherNo,
+            inboundDelivery: item.inboundDelivery,
             shortDesc:       item.matData?.shortDesc,
             uom:             item.matData?.uom,
           })) || [];
@@ -294,7 +296,7 @@ export class InitiatePutawayComponent implements OnDestroy {
               matId:              mat.matId,
               batchNo:            mat.batchNo || '',
               quantity:           mat.quantity,
-              voucherNo:          mat.voucherNo,
+              inboundDelivery:    mat.inboundDelivery,
               shortDesc:          mat.shortDesc,
               uom:                mat.uom,
             });
@@ -387,7 +389,7 @@ export class InitiatePutawayComponent implements OnDestroy {
           title: 'Manifest Committed',
           text: res.message || 'Workload committed successfully.',
           confirmButtonColor: '#2563eb',
-          timer: 2200,
+          timer: 1800,
           timerProgressBar: true,
           width: 360,
           customClass: {
@@ -396,6 +398,10 @@ export class InitiatePutawayComponent implements OnDestroy {
             htmlContainer: 'swal-compact-text',
             confirmButton: 'swal-compact-btn',
           },
+        }).then(() => {
+          this.router.navigate(['/inbound/preinbound'], {
+            queryParams: { step: InboundStep.PUTAWAY },
+          });
         });
       },
       error: (err) => {
@@ -405,6 +411,16 @@ export class InitiatePutawayComponent implements OnDestroy {
         this.alertError(serverMessage, isQcRejection ? 'Quality Check Not Cleared' : 'Commit Failed');
       }
     });
+  }
+
+  get breadcrumbs(): BreadcrumbItem[] {
+    return [
+      { label: 'Home', icon: 'home', route: '/dashboard' },
+      { label: 'Inbound', route: '/inbound/preinbound', queryParams: { step: InboundStep.PREINBOUND } },
+      { label: 'Preinbound', route: '/inbound/preinbound', queryParams: { step: InboundStep.PREINBOUND } },
+      { label: 'Palletization', route: '/inbound/preinbound', queryParams: { step: InboundStep.PALLETIZATION } },
+      { label: 'Initiate Putaway Orders', active: !this.activePalletId },
+    ];
   }
 
   get hasStagedChanges(): boolean {

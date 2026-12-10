@@ -46,30 +46,32 @@
 /* ==================== TABLE MATRIX WITH FORM INPUTS ==================== */
 .tbl {
   width: 100%;
+  min-width: 1380px;
   border-collapse: collapse;
-  font-size: 11px;
-  table-layout: fixed;
+  font-size: 12px;
 
-  /* Column widths sized by class so both preinbound-edit (13 cols) and putaway-edit (8 cols)
-     fit cleanly without chopping wider fields or hiding the Actions column. */
-  .num-col     { width: 3%;  text-align: center; }
-  .item-col    { width: 6%;  text-align: center; }
-  .mat-col     { width: 18%; }
-  .desc-col    { width: 15%; }
-  .cat-col     { width: 7%; }
-  .type-col    { width: 6%; }
-  .batch-col   { width: 7%; }
-  .qty-col     { width: 7%; }
-  .uom-col     { width: 5%;  text-align: center; }
-  .barcode-col { width: 7%; }
-  .action-col  { width: 5%;  text-align: center; }
+  .num-col     { width: 42px; text-align: center; }
+  .item-col    { min-width: 85px; text-align: center; }
+  .mat-col     { min-width: 240px; }
+  .desc-col    { min-width: 220px; max-width: 260px; }
+  .cat-col     { min-width: 85px; text-align: center; }
+  .type-col    { min-width: 75px; text-align: center; }
+  .batch-col   { min-width: 95px; text-align: center; }
+  .qty-col     { min-width: 95px; text-align: right; }
+  .uom-col     { min-width: 60px; text-align: center; }
+  .barcode-col { min-width: 200px; }
+  .action-col  { width: 65px; text-align: center; }
 
   th, td {
     vertical-align: middle;
     box-sizing: border-box;
+    white-space: nowrap;
+  }
+
+  .desc-col,
+  .readonly-tbl-cell {
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .input-td {
@@ -88,15 +90,10 @@
   }
 }
 
-/* Safety net only — kicks in on genuinely small screens. */
 .table-responsive {
+  width: 100%;
   overflow-x: auto;
-}
-
-@media (max-width: 1100px) {
-  .tbl {
-    min-width: 1100px; /* below this, columns get unreadably thin — let it scroll */
-  }
+  border-radius: 6px;
 }
 
 /* ==================== HIGH DENSITY INLINE TABLE EDITORS ==================== */

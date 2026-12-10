@@ -18,12 +18,13 @@ export class AuthInterceptor implements HttpInterceptor {
   ): Observable<HttpEvent<any>> {
     // ADD TOKEN TO REQUEST HEADER
     this.spinnerService.addQuene();
-    const clonedRequest = this.cookieService.check('token')
+    const token =
+      (this.cookieService.check('token')
+        ? this.cookieService.get('token')
+        : null) || localStorage.getItem('token');
+    const clonedRequest = token
       ? req.clone({
-          headers: req.headers.set(
-            'Authorization',
-            'Bearer ' + this.cookieService.get('token')
-          ),
+          headers: req.headers.set('Authorization', 'Bearer ' + token),
         })
       : req;
     // ! REQUEST DELAYED FOR SHOWING SPINNER

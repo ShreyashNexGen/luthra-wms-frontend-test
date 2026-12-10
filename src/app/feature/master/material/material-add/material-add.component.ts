@@ -24,6 +24,7 @@ import {
   MaterialCategoryOption,
   MATERIAL_CATEGORY_OPTIONS,
 } from '@core/services/auth/material.service';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 
 @Component({
   selector: 'app-material-add',
@@ -40,12 +41,18 @@ import {
     MatChipsModule,
     MatProgressSpinnerModule,
     MatSnackBarModule,
-    MatSelectModule
+    MatSelectModule,
+    BreadcrumbHeaderComponent,
   ],
   templateUrl: './material-add.component.html',
   styleUrls: ['./material-add.component.scss']
 })
 export class MaterialAddComponent implements OnInit {
+  readonly breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Home', icon: 'home', onClick: () => this.onCancel() },
+    { label: 'Material', onClick: () => this.onCancel() },
+    { label: 'Add', active: true },
+  ];
   form!: FormGroup;
   saving = false;
 

@@ -5,7 +5,6 @@ import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import {
   PreinboundStatus,
-  PreinboundType,
   InboundStep,
   PreinboundDetail,
   VoucherDetail,
@@ -27,7 +26,6 @@ export interface BulkPreinboundDetailMutationPayload {
 
 export interface UpdateVoucherOverviewPayload {
   status?:      PreinboundStatus;
-  orderDate?:   string;
   currentStep?: InboundStep;
   breakdown?:   BulkPreinboundDetailMutationPayload;
 }

@@ -32,6 +32,7 @@ import { AllEventLogComponent } from './Admin/all-event-log/all-event-log.compon
 import { AddRoleComponent } from './Admin/role-and-permission/add-role/add-role.component';
 import { UpdateRoleComponent } from './Admin/role-and-permission/update-role/update-role.component';
 import { ChangeRoleComponent } from './Admin/assign-role/change-role/change-role.component';
+import { QualityCheckUsersComponent } from './Admin/master-table/quality-check-users/quality-check-users.component';
 import { BarcodeAddComponent } from './feature/Barcode-orders/barcode/barcode-add/barcode-add.component';
 import { BarcodeEditPageComponent } from './feature/Barcode-orders/barcode/barcode-edit-page/barcode-edit-page.component';
 import { LocationMasterComponent } from './feature/master/location-master/location-master.component';
@@ -173,6 +174,7 @@ export const appRoutes: Routes = [
       { path: 'addRole',          component: AddRoleComponent },
       { path: 'updateRole/:id',   component: UpdateRoleComponent },
       { path: 'changeRole/:id',   component: ChangeRoleComponent },
+      { path: 'master/quality-check-users', component: QualityCheckUsersComponent },
     ]
   },
 

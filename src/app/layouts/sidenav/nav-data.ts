@@ -39,10 +39,12 @@ export const navbarData: INavbarData[] = [
     items: [
       {
         routeLink: '/inbound/preinbound',
+        icon: 'fal fa-clipboard-list',
         label: 'Preinbound',
       },
       {
         routeLink: '/inbound/preinbound/add',
+        icon: 'fal fa-plus-square',
         label: ' Add Preinbound ',
       },
     ],
@@ -55,18 +57,22 @@ export const navbarData: INavbarData[] = [
   items: [
     {
       routeLink: '/master/material',
+      icon: 'fal fa-cubes',
       label: 'Material',
     },
     {
       routeLink: '/master/locations',
+      icon: 'fal fa-map-marker-alt',
       label: 'Locations',
     }, 
     {
       routeLink: '/master/pallets',
+      icon: 'fal fa-layer-group',
       label: 'Pallets',
     },
       {
       routeLink: '/master/warehouse-layout',
+      icon: 'fal fa-warehouse',
       label: 'Warehouse Layout',
     },
   ],
@@ -78,19 +84,35 @@ export const navbarData: INavbarData[] = [
     items: [
       {
         routeLink: '/users',
+        icon: 'fal fa-users',
         label: 'Users',
       },
       {
         routeLink: '/admin/roles',
+        icon: 'fal fa-user-shield',
         label: 'Roles',
       },
       {
         routeLink: '/admin/assignRole',
+        icon: 'fal fa-user-tag',
         label: 'Assign Role',
       },
       {
         routeLink: '/admin/alleventlog',
+        icon: 'fal fa-history',
         label: 'Event Log',
+      },
+      {
+        routeLink: 'admin/master',
+        icon: 'fal fa-table',
+        label: 'Master Table',
+        items: [
+          {
+            routeLink: '/admin/master/quality-check-users',
+            icon: 'fal fa-user-check',
+            label: 'Quality Check User',
+          },
+        ],
       },
     ],
   },

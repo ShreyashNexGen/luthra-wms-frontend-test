@@ -4,7 +4,7 @@ import {
   ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators,
 } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-
+import { Title } from '@angular/platform-browser';
 import { MatButtonModule }            from '@angular/material/button';
 import { MatIconModule }              from '@angular/material/icon';
 import { MatInputModule }             from '@angular/material/input';
@@ -19,6 +19,7 @@ import { Subject, takeUntil } from 'rxjs';
 
 import { PreinboundService, CreatePreinboundDto } from '@core/services/auth/preinbound.service';
 import { MaterialAutocompleteComponent } from 'src/app/shared/material-autocomplete/material-autocomplete.component';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 
 import { AuthService } from '@core/services/auth/auth.service';
 import { GlobalDataService } from '@core/services/common';
@@ -32,7 +33,7 @@ import { Material } from '@core/services/auth/material.service';
     CommonModule, ReactiveFormsModule, RouterModule,
     MatButtonModule, MatIconModule, MatInputModule,
     MatSelectModule, MatFormFieldModule, MatSnackBarModule,
-    MatCardModule, MatProgressSpinnerModule, MatTooltipModule,
+    MatCardModule, MatProgressSpinnerModule, MatTooltipModule, BreadcrumbHeaderComponent,
     MaterialAutocompleteComponent,
   ],
   templateUrl: './preinbound-add.component.html',
@@ -45,6 +46,13 @@ export class PreinboundAddComponent implements OnInit, OnDestroy {
 
   currentUser: PROFILE | null = null;
 
+  readonly breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Home', icon: 'home', route: '/dashboard' },
+    { label: 'Inbound', route: '/inbound/preinbound' },
+    { label: 'Preinbound', route: '/inbound/preinbound' },
+    { label: 'New Order', active: true },
+  ];
+
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -54,6 +62,7 @@ export class PreinboundAddComponent implements OnInit, OnDestroy {
     private globalData: GlobalDataService,
     private snackBar:   MatSnackBar,
     private router:     Router,
+    private title:      Title
   ) {}
 
   ngOnInit(): void {
@@ -66,9 +75,9 @@ export class PreinboundAddComponent implements OnInit, OnDestroy {
       supplier:          ['', [Validators.required]],
       materialDetails:   this.fb.array([]),
     });
-
+    
     this.addDetailRow();
-
+    this.title.setTitle('Add Preinbound Order');
     this.globalData.currentUser$
       .pipe(takeUntil(this.destroy$))
       .subscribe((user) => {

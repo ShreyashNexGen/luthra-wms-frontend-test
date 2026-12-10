@@ -1,24 +1,7 @@
 <div class="page-shell">
 
   <!-- Header / Action Bar -->
-  <div class="page-header-wrap">
-    <div class="page-header">
-      <div class="page-header-left">
-        <div class="breadcrumb-bar">
-          <div class="breadcrumb-pill" (click)="onCancel()">
-            <mat-icon>home</mat-icon><span>Home</span>
-          </div>
-          <span class="breadcrumb-sep">›</span>
-          <div class="breadcrumb-pill" (click)="onCancel()"><span>Material</span></div>
-          <span class="breadcrumb-sep">›</span>
-          <div class="breadcrumb-pill active">
-            <span>Add</span>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
+  <app-breadcrumb-header [items]="breadcrumbs"></app-breadcrumb-header>
 
   <div class="content-area">
 

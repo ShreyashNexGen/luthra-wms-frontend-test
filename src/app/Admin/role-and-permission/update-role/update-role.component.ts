@@ -3,7 +3,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { MatSelectionList, MatListOption } from '@angular/material/list';
 import { RoleService } from '@core/services/auth/role.service';
 import { SnackMessageService } from '@core/services/notifcation';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { count } from 'rxjs';
 import { MatCard } from '@angular/material/card';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
@@ -12,13 +12,20 @@ import { MatOption } from '@angular/material/autocomplete';
 import { MatInput } from '@angular/material/input';
 import { NgClass } from '@angular/common';
 import { MatButton } from '@angular/material/button';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 @Component({
     selector: 'app-update-role',
     templateUrl: './update-role.component.html',
     styleUrls: ['./update-role.component.scss'],
-    imports: [MatCard, ReactiveFormsModule, MatFormField, MatLabel, MatSelect, MatOption, MatInput, NgClass, MatSelectionList, MatListOption, MatButton]
+    imports: [BreadcrumbHeaderComponent, MatCard, ReactiveFormsModule, MatFormField, MatLabel, MatSelect, MatOption, MatInput, NgClass, MatSelectionList, MatListOption, MatButton]
 })
 export class UpdateRoleComponent implements OnInit {
+  readonly breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Home', icon: 'home', route: '/dashboard' },
+    { label: 'Admin' },
+    { label: 'Roles', route: '/admin/roles' },
+    { label: 'Update Role', active: true },
+  ];
   //#region Constructor
   constructor(
     private RoleService: RoleService,

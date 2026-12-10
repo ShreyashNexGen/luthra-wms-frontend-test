@@ -2,7 +2,7 @@ import { Component, ChangeDetectorRef } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RoleService } from '@core/services/auth/role.service';
 import { UsersService } from '@core/services/auth/users.service';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SnackMessageService } from '@core/services/notifcation';
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 import Swal from 'sweetalert2';
@@ -10,14 +10,21 @@ import { MatCard } from '@angular/material/card';
 import { NgClass } from '@angular/common';
 import { MatSelectionList, MatListOption } from '@angular/material/list';
 import { MatButton } from '@angular/material/button';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 
 @Component({
     selector: 'app-change-role',
     templateUrl: './change-role.component.html',
     styleUrls: ['./change-role.component.scss'],
-    imports: [MatCard, NgClass, MatSelectionList, MatListOption, MatButton]
+    imports: [BreadcrumbHeaderComponent, MatCard, NgClass, MatSelectionList, MatListOption, MatButton]
 })
 export class ChangeRoleComponent {
+  readonly breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Home', icon: 'home', route: '/dashboard' },
+    { label: 'Admin' },
+    { label: 'Assign Role', route: '/admin/assignRole' },
+    { label: 'Change Role', active: true },
+  ];
   public data: changeRoleData;
   constructor(
     private roleService: RoleService,

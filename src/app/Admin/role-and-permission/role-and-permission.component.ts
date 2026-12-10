@@ -7,6 +7,7 @@ import { DeleteRoleComponent } from './delete-role/delete-role.component';
 import { Title } from '@angular/platform-browser';
 import { MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
 import { Router, RouterLink } from '@angular/router';
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 import { MatButton } from '@angular/material/button';
 import { MatCard } from '@angular/material/card';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
@@ -20,9 +21,14 @@ import { MatIcon } from '@angular/material/icon';
     selector: 'app-role-and-permission',
     templateUrl: './role-and-permission.component.html',
     styleUrls: ['./role-and-permission.component.scss'],
-    imports: [MatButton, RouterLink, MatCard, MatFormField, MatLabel, MatSelect, ReactiveFormsModule, FormsModule, MatOption, MatInput, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
+    imports: [BreadcrumbHeaderComponent, MatButton, RouterLink, MatCard, MatFormField, MatLabel, MatSelect, ReactiveFormsModule, FormsModule, MatOption, MatInput, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
 export class RoleAndPermissionComponent implements OnInit {
+  readonly breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Home', icon: 'home', route: '/dashboard' },
+    { label: 'Admin' },
+    { label: 'Roles', active: true },
+  ];
   constructor(
     private RoleService: RoleService,
     private title: Title,
@@ -47,7 +53,7 @@ export class RoleAndPermissionComponent implements OnInit {
     'delete',
   ];
   ngOnInit() {
-    this.title.setTitle('Role and Permission');
+    this.title.setTitle('Admin/Role and Permission');
     this.RoleService.getRole().subscribe({
       next: (val) => {
         this.role = val;
@@ -102,5 +108,10 @@ export class RoleAndPermissionComponent implements OnInit {
   applyTypeFilter() {
     this.searchValue = '';
     this.dataSource.filter = this.typeValue.trim().toLowerCase();
+  }
+  resetFilters() {
+    this.typeValue = '';
+    this.searchValue = '';
+    this.dataSource.filter = '';
   }
 }

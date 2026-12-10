@@ -2,9 +2,9 @@
 
 /* ========================= PAGE ========================= */
 .page-shell {
-  padding: 8px 12px;
+  padding: 0;
   min-height: 100%;
-  background: #f4f6f9;
+  background: transparent;
 }
 
 /* ========================= HEADER ========================= */
@@ -27,46 +27,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-/* ========================= BREADCRUMB ========================= */
-.breadcrumb-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.breadcrumb-pill {
-  height: 24px;
-  background: #1976d2;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 0 9px;
-  border-radius: 4px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  cursor: pointer;
-
-  &.active {
-    background: #1259a7;
-    cursor: default;
-  }
-
-  mat-icon {
-    font-size: 14px;
-    width: 14px;
-    height: 14px;
-    line-height: 14px;
-  }
-}
-
-.breadcrumb-sep {
-  color: #7b8794;
-  font-size: 14px;
-  font-weight: 700;
 }
 
 /* ========================= TOP BUTTONS ========================= */
@@ -110,11 +70,12 @@
 }
 
 .overview-card {
-  background: #fff;
-  border: 1px solid #dbe3ee;
+  background: #ffffff;
+  border: 1px solid #dbe4ef;
+  border-top: 3px solid #1976d2;
   border-radius: 8px;
-  padding: 14px 14px 10px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  padding: 12px 14px 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
 }
 
 /* ========================= CARD TITLE + "CREATING AS" TAG ========================= */
@@ -122,6 +83,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f1f5f9;
   margin-bottom: 10px;
   gap: 12px;
   flex-wrap: wrap;
@@ -129,9 +92,10 @@
 
 .card-title-block h2 {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
-  color: #0f172a;
+  letter-spacing: -0.01em;
+  color: #1a2b4a;
 }
 
 /* Highlighted "Creating as" chip, sits in the same line as the heading */
@@ -258,9 +222,21 @@
   height: 28px !important;
   min-height: 28px !important;
   padding: 0 8px !important;
-  background: #fff !important;
-  border: 1px solid #b8c0cc !important;
-  border-radius: 4px !important;
+  background: #fafbfd !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 5px !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease !important;
+
+  &:hover {
+    border-color: #94a3b8 !important;
+    background: #ffffff !important;
+  }
+}
+
+::ng-deep .content-area .mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper {
+  background: #ffffff !important;
+  border-color: #1976d2 !important;
+  box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.12) !important;
 }
 
 ::ng-deep .content-area .mdc-notched-outline {
@@ -309,9 +285,10 @@
 /* ========================= DETAIL GRID ========================= */
 .table-card {
   background: #fff;
-  border: 1px solid #dbe3ee;
+  border: 1px solid #dbe4ef;
   border-radius: 8px;
   overflow: hidden;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
 }
 
 .th-bar {
@@ -320,17 +297,20 @@
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid #e2e8f0;
-  background: #f8fbff;
+  background: #ffffff;
 }
 
 .th-title {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 800;
   color: #1a2b4a;
 }
 
 .table-responsive {
+  width: 100%;
+  margin: 0;
   overflow-x: auto;
+  border-top: 1px solid #d5e2f2;
 }
 
 /* Header cells and body cells share identical alignment now — Mat ID,
@@ -357,11 +337,11 @@
   th {
     padding: 8px 10px;
     text-align: left;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     color: #1e293b;
-    background: #f1f5f9;
-    border-bottom: 1px solid #e2e8f0;
+    background: #eaf2fd;
+    border-bottom: 1px solid #d5e2f2;
     box-sizing: border-box;
 
     &.text-center { text-align: center; }
@@ -369,10 +349,16 @@
 
   td {
     padding: 0 10px;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid #eef2f6;
     vertical-align: middle;
     height: 36px;
+    background: #ffffff;
     box-sizing: border-box;
+    transition: background-color 0.12s ease;
+  }
+
+  tbody tr:hover td {
+    background: #f4f8fd;
   }
 
   .idx-cell {
@@ -481,13 +467,24 @@
 
 .btn-cancel {
   background: #fff !important;
-  color: #111827 !important;
-  border: 1px solid #d1d5db !important;
+  color: #334155 !important;
+  border: 1px solid #cbd5e1 !important;
+  transition: background 0.15s ease, border-color 0.15s ease !important;
+
+  &:hover {
+    background: #f8fafc !important;
+    border-color: #94a3b8 !important;
+  }
 }
 
 .btn-save {
   background: #1976d2 !important;
   color: #fff !important;
+  transition: background 0.15s ease !important;
+
+  &:hover:not(:disabled) {
+    background: #1565c0 !important;
+  }
 }
 
 .btn-save:disabled {

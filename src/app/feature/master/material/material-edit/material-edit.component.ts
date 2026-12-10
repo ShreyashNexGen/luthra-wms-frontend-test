@@ -43,6 +43,7 @@ const EXTRA_FIELDS: (keyof Material)[] = [
   'abcIndicator', 'mrpType', 'valuationClass', 'priceControl',
   'unitrate', 'currency', 'priceUnit', 'qty'
 ];
+import { BreadcrumbHeaderComponent, BreadcrumbItem } from '@shared/breadcrumb-header/breadcrumb-header.component';
 
 
 @Component({
@@ -61,12 +62,18 @@ const EXTRA_FIELDS: (keyof Material)[] = [
     MatChipsModule,
     MatProgressSpinnerModule,
     MatSnackBarModule,
-    MatSelectModule
+    MatSelectModule,
+    BreadcrumbHeaderComponent,
   ],
   templateUrl: './material-edit.component.html',
   styleUrls: ['./material-edit.component.scss']
 })
 export class MaterialEditComponent implements OnInit {
+  readonly breadcrumbs: BreadcrumbItem[] = [
+    { label: 'Home', icon: 'home', onClick: () => this.onCancel() },
+    { label: 'Material', onClick: () => this.onCancel() },
+    { label: 'Edit', active: true },
+  ];
   form!: FormGroup;
   matId: number | null = null;
   original: Material | null = null;

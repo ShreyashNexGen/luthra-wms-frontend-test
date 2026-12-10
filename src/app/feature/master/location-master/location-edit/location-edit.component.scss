@@ -26,60 +26,6 @@
   gap: 8px;
 }
 
-/* Breadcrumb */
-.breadcrumb-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.breadcrumb-pill {
-  height: 24px;
-  background: #1976d2;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 0 9px;
-  border-radius: 4px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  cursor: pointer;
-
-  &.active {
-    background: #1259a7;
-    cursor: default;
-  }
-
-  mat-icon {
-    font-size: 14px;
-    width: 14px;
-    height: 14px;
-    line-height: 14px;
-  }
-}
-
-.breadcrumb-sep {
-  color: #7b8794;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.loc-tag {
-  height: 24px;
-  display: inline-flex;
-  align-items: center;
-  background: #edf3ff;
-  color: #1d4ed8;
-  border: 1px solid #c9dcff;
-  border-radius: 4px;
-  padding: 0 10px;
-  font-size: 11px;
-  font-weight: 800;
-  font-family: monospace;
-}
-
 /* Buttons */
 .btn-top,
 .bottom-action-bar button {

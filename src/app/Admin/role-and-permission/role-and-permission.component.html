@@ -1,14 +1,14 @@
-<div style="display: flex; justify-content: space-between">
-  <h2>Admin > Roles</h2>
-  <button mat-raised-button color="primary" [routerLink]="['/admin/addRole']">
-    Add Role
-  </button>
-</div>
+<div class="page-shell">
+  <app-breadcrumb-header [items]="breadcrumbs">
+    <button mat-raised-button color="primary" [routerLink]="['/admin/addRole']">
+      Add Role
+    </button>
+  </app-breadcrumb-header>
 
 <mat-card class="container-box">
-  <div style="background-color: #fafafa; padding: 5px; height: 5rem">
+  <div style="background-color: #fafafa; padding: 5px 8px; min-height: 5rem; overflow: visible;">
     <div class="sub_breadcrumb">Search for Roles</div>
-    <div class="form-container-1">
+    <div class="form-container-1" style="display: flex; align-items: flex-start; gap: 10px; overflow: visible;">
       <mat-form-field appearance="outline">
         <mat-label>Type</mat-label>
         <mat-select [(ngModel)]="typeValue" (selectionChange)="applyTypeFilter()">
@@ -24,6 +24,10 @@
         <mat-label>Search Role</mat-label>
         <input matInput [(ngModel)]="searchValue" (input)="applyFilter()" />
       </mat-form-field>
+
+      <button mat-stroked-button type="button" (click)="resetFilters()" style="margin-top: 6px; white-space: nowrap;">
+        Reset
+      </button>
     </div>
   </div>
   <div class="table-responsive">
@@ -91,3 +95,4 @@
         </table>
       </div>
     </mat-card>
+</div>
